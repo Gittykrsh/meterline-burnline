@@ -53,8 +53,31 @@ export async function POST(request: Request) {
     );
   }
 
-  // Per-IP rate limit
+  // 2-tier per-IP rate limit: burst (3/min) + hourly (default 10/hr)
   const ip = getClientIp(request);
+  const burst = await checkRateLimit({
+    bucket: "intake_burst",
+    ip,
+    limit: 3,
+    windowMs: 60 * 1000,
+  });
+  if (!burst.allowed) {
+    return NextResponse.json(
+      {
+        error:
+          "Slow down a moment — max 3 AI parses per minute. You can also use the manual form below.",
+        code: "RATE_LIMITED",
+      },
+      {
+        status: 429,
+        headers: {
+          "Retry-After": String(burst.retryAfterSeconds),
+          ...NO_STORE_HEADERS,
+        },
+      },
+    );
+  }
+
   const rateLimitPerHour = Math.floor(
     readPositiveNumberEnv("INTAKE_RATE_LIMIT_PER_HOUR", 10),
   );
@@ -71,7 +94,10 @@ export async function POST(request: Request) {
       },
       {
         status: 429,
-        headers: { "Retry-After": String(rl.retryAfterSeconds) },
+        headers: {
+          "Retry-After": String(rl.retryAfterSeconds),
+          ...NO_STORE_HEADERS,
+        },
       },
     );
   }

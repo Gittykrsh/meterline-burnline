@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { calculateWorkload } from "@/lib/cost-engine";
 import { insertReport } from "@/lib/db";
 import { sendReportEmail } from "@/lib/email";
-import { checkRateLimit, getClientIp } from "@/lib/guard";
+import { checkRateLimit, getClientIp, hashIdentifier } from "@/lib/guard";
 import { SaveReportRequestSchema } from "@/lib/intake-schema";
 import { readBoundedJson, resolveSafeSiteUrl } from "@/lib/security";
 
@@ -62,22 +62,54 @@ export async function POST(request: Request) {
     );
   }
 
+  // Per-email rate limit (hashed key — prevents inbox bombing via Resend)
+  const emailRl = await checkRateLimit({
+    bucket: "report_email",
+    ip: hashIdentifier(parsed.data.email),
+    limit: 3,
+    windowMs: 60 * 60 * 1000,
+  });
+  if (!emailRl.allowed) {
+    return NextResponse.json(
+      {
+        error:
+          "You've already sent 3 reports to this email in the last hour. Please try again shortly.",
+      },
+      {
+        status: 429,
+        headers: {
+          "Retry-After": String(emailRl.retryAfterSeconds),
+          ...NO_STORE_HEADERS,
+        },
+      },
+    );
+  }
+
   // Always recompute cost deterministically on the server — never trust client totals
   const summary = calculateWorkload(parsed.data.workload);
   const id = generateReportId();
   const createdAt = new Date().toISOString();
 
-  const { storage } = await insertReport({
-    id,
-    createdAt,
-    workload: parsed.data.workload,
-    summary,
-    email: parsed.data.email,
-    company: parsed.data.company || undefined,
-    role: parsed.data.role || undefined,
-    spendBand: parsed.data.spendBand || undefined,
-    alertOptIn: parsed.data.alertOptIn,
-  });
+  let storage: "postgres" | "memory";
+  try {
+    const saved = await insertReport({
+      id,
+      createdAt,
+      workload: parsed.data.workload,
+      summary,
+      email: parsed.data.email,
+      company: parsed.data.company || undefined,
+      role: parsed.data.role || undefined,
+      spendBand: parsed.data.spendBand || undefined,
+      alertOptIn: parsed.data.alertOptIn,
+    });
+    storage = saved.storage;
+  } catch {
+    return NextResponse.json(
+      { error: "Unable to save your report right now. Please try again." },
+      { status: 500, headers: NO_STORE_HEADERS },
+    );
+  }
 
   const shareUrl = `${resolveSafeSiteUrl(request)}/r/${id}`;
   const emailResult = await sendReportEmail({

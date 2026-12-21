@@ -7,6 +7,7 @@ import {
   resolveSafeSiteUrl,
   sanitizeHttpUrl,
 } from "@/lib/security";
+import { hashIdentifier } from "@/lib/guard";
 
 describe("security hardening", () => {
   const origSiteUrl = process.env.NEXT_PUBLIC_SITE_URL;
@@ -69,5 +70,33 @@ describe("security hardening", () => {
     );
     expect(intakeSource).toContain("x-goog-api-key");
     expect(intakeSource).not.toContain("?key=");
+  });
+
+  it("6. hashes emails deterministically for rate-limit keys without exposing plaintext", () => {
+    const h1 = hashIdentifier("Founder@Example.com");
+    const h2 = hashIdentifier("  founder@example.com ");
+    expect(h1).toBe(h2);
+    expect(h1).not.toContain("founder");
+    expect(h1).toMatch(/^[0-9a-f]{8}$/);
+  });
+
+  it("7. middleware enforces JSON Content-Type and same-origin CSRF checks on mutating API calls", () => {
+    const mwSource = readFileSync(
+      path.join(process.cwd(), "src/middleware.ts"),
+      "utf8",
+    );
+    expect(mwSource).toContain("application/json");
+    expect(mwSource).toContain("originHost !== requestHost");
+    expect(mwSource).toContain("Cross-Origin-Opener-Policy");
+  });
+
+  it("8. health endpoint exposes only booleans, never secret environment values", () => {
+    const healthSource = readFileSync(
+      path.join(process.cwd(), "src/app/api/health/route.ts"),
+      "utf8",
+    );
+    expect(healthSource).toContain("Boolean(process.env.GEMINI_API_KEY)");
+    expect(healthSource).toContain("Boolean(process.env.RESEND_API_KEY)");
+    expect(healthSource).not.toMatch(/GEMINI_API_KEY\s*[,}]/);
   });
 });

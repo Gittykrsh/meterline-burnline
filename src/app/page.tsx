@@ -28,11 +28,19 @@ const FAQ = [
 export default function HomePage() {
   return (
     <div className="min-h-screen">
-      {/* Top nav */}
-      <header className="border-b border-slate-200/80 bg-canvas/90 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-700 text-white">
+      {/* Keyboard skip link for accessibility */}
+      <a
+        href="#calculator"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-emerald-700 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
+      >
+        Skip to calculator
+      </a>
+
+      {/* Sticky glass top nav */}
+      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-canvas/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5 sm:px-6">
+          <Link href="/" className="flex items-center gap-2">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-700 text-white shadow-sm">
               <Flame className="h-4 w-4" aria-hidden="true" />
             </div>
             <span className="text-base font-bold tracking-tight text-slate-900">
@@ -41,23 +49,23 @@ export default function HomePage() {
             <span className="hidden rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 sm:inline">
               by Meterline
             </span>
-          </div>
-          <nav aria-label="Primary" className="flex items-center gap-5 text-sm">
+          </Link>
+          <nav aria-label="Primary" className="flex items-center gap-1 sm:gap-2 text-sm">
             <a
               href="#calculator"
-              className="font-medium text-slate-700 hover:text-emerald-700"
+              className="rounded-lg px-3 py-1.5 font-medium text-slate-700 transition hover:bg-slate-100 hover:text-emerald-700"
             >
               Calculator
             </a>
             <Link
               href="/models"
-              className="font-medium text-slate-700 hover:text-emerald-700"
+              className="rounded-lg px-3 py-1.5 font-medium text-slate-700 transition hover:bg-slate-100 hover:text-emerald-700"
             >
               Models
             </Link>
             <a
               href="#faq"
-              className="font-medium text-slate-700 hover:text-emerald-700"
+              className="rounded-lg px-3 py-1.5 font-medium text-slate-700 transition hover:bg-slate-100 hover:text-emerald-700"
             >
               FAQ
             </a>

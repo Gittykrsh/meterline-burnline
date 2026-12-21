@@ -10,9 +10,21 @@ export async function GET(
   context: { params: Promise<{ id: string }> },
 ) {
   const { id } = await context.params;
-  const report = await getPublicReportById(id);
-  if (!report) {
-    return NextResponse.json({ error: "Report not found." }, { status: 404 });
+  try {
+    const report = await getPublicReportById(id);
+    if (!report) {
+      return NextResponse.json(
+        { error: "Report not found." },
+        { status: 404, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+    return NextResponse.json(report, {
+      headers: { "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400" },
+    });
+  } catch {
+    return NextResponse.json(
+      { error: "Unable to load report right now." },
+      { status: 500, headers: { "Cache-Control": "no-store" } },
+    );
   }
-  return NextResponse.json(report);
 }

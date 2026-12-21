@@ -25,7 +25,7 @@ function getTodayUtc(): string {
  * configured, falling back to an in-memory map for local development.
  */
 export async function checkRateLimit(opts: {
-  bucket: "intake" | "reports";
+  bucket: "intake" | "intake_burst" | "reports" | "report_email";
   ip: string;
   limit: number;
   windowMs?: number;
@@ -177,6 +177,17 @@ export async function reconcileDailyLlmBudget(
     SET spent_usd = GREATEST(0, spent_usd + ${delta}), updated_at = NOW()
     WHERE spend_date = ${day}::date
   `;
+}
+
+export function hashIdentifier(input: string): string {
+  // Lightweight deterministic FNV-1a hex digest so raw emails are never used as rate-limit keys
+  let hash = 0x811c9dc5;
+  const normalized = input.trim().toLowerCase();
+  for (let i = 0; i < normalized.length; i += 1) {
+    hash ^= normalized.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0).toString(16).padStart(8, "0");
 }
 
 /**

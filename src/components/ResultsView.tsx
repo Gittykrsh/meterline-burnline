@@ -28,49 +28,137 @@ export function ResultsView({
     process.env.NEXT_PUBLIC_METERLINE_BOOKING_URL ??
     "https://cal.com/meterline-demo/15min";
 
+  const afterPct =
+    summary.currentMonthlyCost > 0
+      ? Math.max(
+          2,
+          Math.min(
+            100,
+            (summary.meterlineMonthlyCost / summary.currentMonthlyCost) * 100,
+          ),
+        )
+      : 0;
+  const selfServePct =
+    summary.currentMonthlyCost > 0
+      ? Math.max(
+          2,
+          Math.min(
+            100,
+            (summary.optimizedMonthlyCost / summary.currentMonthlyCost) * 100,
+          ),
+        )
+      : 0;
+
   return (
     <div className="space-y-8">
       {/* Headline metrics */}
       <section
         aria-label="Cost optimization headline summary"
-        className="grid gap-4 sm:grid-cols-3"
+        className="space-y-4"
       >
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Current monthly spend
-          </p>
-          <p className="mt-2 font-mono text-3xl font-bold tracking-tight text-slate-900 tabular-nums sm:text-4xl">
-            {formatCurrency(summary.currentMonthlyCost)}
-          </p>
-          <p className="mt-1 text-xs text-slate-500">
-            Published list prices · verified {summary.pricingCheckedDate}
-          </p>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Current monthly spend
+            </p>
+            <p className="mt-2 font-mono text-3xl font-bold tracking-tight text-slate-900 tabular-nums sm:text-4xl">
+              {formatCurrency(summary.currentMonthlyCost)}
+            </p>
+            <p className="mt-1 text-xs text-slate-500">
+              Published list prices · verified {summary.pricingCheckedDate}
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Optimised monthly spend
+            </p>
+            <p className="mt-2 font-mono text-3xl font-bold tracking-tight text-slate-900 tabular-nums sm:text-4xl">
+              {formatCurrency(summary.meterlineMonthlyCost)}
+            </p>
+            <p className="mt-1 text-xs text-slate-600 tabular-nums">
+              {formatCurrency(summary.optimizedMonthlyCost)} self-serve · incl.
+              20% Meterline discount
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-emerald-300 bg-gradient-to-br from-emerald-50 to-teal-50 p-6 shadow-sm">
+            <p className="text-xs font-semibold uppercase tracking-wider text-emerald-800">
+              Potential annual savings
+            </p>
+            <p className="mt-2 font-mono text-3xl font-bold tracking-tight text-emerald-800 tabular-nums sm:text-4xl">
+              {formatCurrency(summary.totalAnnualSavings)}
+            </p>
+            <p className="mt-1 text-xs font-medium text-emerald-900 tabular-nums">
+              {formatCurrency(summary.totalMonthlySavings)}/mo (
+              {formatPercent(summary.savingsPercent)} reduction)
+            </p>
+          </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Optimised monthly spend
-          </p>
-          <p className="mt-2 font-mono text-3xl font-bold tracking-tight text-slate-900 tabular-nums sm:text-4xl">
-            {formatCurrency(summary.meterlineMonthlyCost)}
-          </p>
-          <p className="mt-1 text-xs text-slate-600 tabular-nums">
-            {formatCurrency(summary.optimizedMonthlyCost)} self-serve · incl.
-            20% Meterline discount
-          </p>
-        </div>
+        {/* Visual Before vs After comparison card (screenshot-ready) */}
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="font-semibold uppercase tracking-wide text-slate-600">
+              Monthly bill comparison
+            </span>
+            <div className="flex flex-wrap items-center gap-3 text-xs">
+              <span className="inline-flex items-center gap-1.5 text-slate-600">
+                <span className="h-2.5 w-2.5 rounded-full bg-slate-300" aria-hidden="true" />
+                Current
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-slate-600">
+                <span className="h-2.5 w-2.5 rounded-full bg-teal-600" aria-hidden="true" />
+                Self-serve ({formatCurrency(summary.selfServeMonthlySavings)} saved)
+              </span>
+              <span className="inline-flex items-center gap-1.5 font-medium text-emerald-800">
+                <span className="h-2.5 w-2.5 rounded-full bg-emerald-700" aria-hidden="true" />
+                + Meterline 20% ({formatCurrency(summary.levers.committedCapacity)} more)
+              </span>
+            </div>
+          </div>
 
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 shadow-sm">
-          <p className="text-xs font-semibold uppercase tracking-wider text-emerald-800">
-            Potential annual savings
-          </p>
-          <p className="mt-2 font-mono text-3xl font-bold tracking-tight text-emerald-800 tabular-nums sm:text-4xl">
-            {formatCurrency(summary.totalAnnualSavings)}
-          </p>
-          <p className="mt-1 text-xs font-medium text-emerald-900 tabular-nums">
-            {formatCurrency(summary.totalMonthlySavings)}/mo (
-            {formatPercent(summary.savingsPercent)} reduction)
-          </p>
+          <div className="space-y-2.5 font-mono text-xs tabular-nums">
+            <div className="flex items-center gap-3">
+              <span className="w-24 shrink-0 font-sans font-medium text-slate-600">
+                Today
+              </span>
+              <div className="h-5 flex-1 overflow-hidden rounded-full bg-slate-100">
+                <div className="h-full w-full rounded-full bg-slate-300" />
+              </div>
+              <span className="w-20 shrink-0 text-right font-semibold text-slate-900">
+                {formatCurrency(summary.currentMonthlyCost)}
+              </span>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="w-24 shrink-0 font-sans font-medium text-slate-600">
+                Self-serve
+              </span>
+              <div className="h-5 flex-1 overflow-hidden rounded-full bg-slate-100">
+                <div
+                  className="h-full rounded-full bg-teal-600 transition-all duration-300"
+                  style={{ width: `${selfServePct}%` }}
+                />
+              </div>
+              <span className="w-20 shrink-0 text-right font-semibold text-slate-900">
+                {formatCurrency(summary.optimizedMonthlyCost)}
+              </span>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="w-24 shrink-0 font-sans font-semibold text-emerald-800">
+                w/ Meterline
+              </span>
+              <div className="h-5 flex-1 overflow-hidden rounded-full bg-slate-100">
+                <div
+                  className="h-full rounded-full bg-emerald-700 transition-all duration-300"
+                  style={{ width: `${afterPct}%` }}
+                />
+              </div>
+              <span className="w-20 shrink-0 text-right font-bold text-emerald-800">
+                {formatCurrency(summary.meterlineMonthlyCost)}
+              </span>
+            </div>
+          </div>
         </div>
       </section>
 

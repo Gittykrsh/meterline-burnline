@@ -78,8 +78,56 @@ export function BurnlineApp() {
     setSummary(calculateWorkload(found.lines));
   }
 
+  const activeStep = summary ? 3 : needsReview ? 2 : 1;
+
   return (
     <div className="space-y-8">
+      {/* Visual 4-step orientation strip */}
+      <ol
+        aria-label="Audit progress"
+        className="grid grid-cols-2 gap-2 sm:grid-cols-4"
+      >
+        {[
+          { num: 1, title: "Describe or import", sub: "Plain English, CSV, or manual" },
+          { num: 2, title: "Review & tune", sub: "Verify inferred defaults" },
+          { num: 3, title: "See exact savings", sub: "Zero double-counting" },
+          { num: 4, title: "Save & share", sub: "Optional, PII stripped" },
+        ].map((step) => {
+          const isCurrent = step.num === activeStep;
+          const isDone = step.num < activeStep;
+          return (
+            <li
+              key={step.num}
+              className={`rounded-xl border px-3.5 py-2.5 transition ${
+                isCurrent
+                  ? "border-emerald-700 bg-emerald-50/70 shadow-sm"
+                  : isDone
+                    ? "border-emerald-200 bg-white"
+                    : "border-slate-200/80 bg-white/70"
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <span
+                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[11px] font-bold ${
+                    isCurrent || isDone
+                      ? "bg-emerald-700 text-white"
+                      : "bg-slate-200 text-slate-700"
+                  }`}
+                >
+                  {step.num}
+                </span>
+                <span className="truncate text-xs font-semibold text-slate-900">
+                  {step.title}
+                </span>
+              </div>
+              <p className="mt-0.5 pl-7 text-[11px] text-slate-500">
+                {step.sub}
+              </p>
+            </li>
+          );
+        })}
+      </ol>
+
       {/* Preset quick-load bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white/80 px-4 py-2.5 text-xs">
         <div className="flex flex-wrap items-center gap-2">
