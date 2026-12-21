@@ -6,7 +6,7 @@ Run all tests locally or in CI with:
 npm run test
 ```
 
-## Test Inventory (31 automated tests)
+## Test Inventory (36 automated tests)
 
 ### `tests/cost-engine.test.ts` (7 tests)
 1. **Baseline list-price calculation:** Verifies exact monthly spend computation from published per-1M token input/output rates (`gpt-6.3-astra`: 100K reqs × 1,000 in / 500 out = `$2,800.00`).
@@ -50,3 +50,10 @@ npm run test
 1. **Complete 3-year coverage:** Verifies every provider (all 6) has published snapshots across `2024`, `2025`, and `2026`.
 2. **Schema & source integrity:** Checks positive prices, exact 3:1 blended price math, ISO effective dates, and `https://` source URLs on all 51 rows.
 3. **CSV parity:** Confirms `public/data/llm-pricing-history-2024-2026.csv` matches the TypeScript dataset row-for-row.
+
+### `tests/official-dataset.test.ts` (5 tests — 7.15 MB official dataset cross-check & stress test)
+1. **Scale & provider integrity:** Confirms LiteLLM (`7,639` entries, `167` providers) and OpenRouter (`485` live models, `68` providers) loaded cleanly.
+2. **19/19 rate-card cross-check:** Programmatically matches every curated Burnline model's input, output, and cache-read price against official LiteLLM / OpenRouter registries.
+3. **4,469-model cost-engine stress test:** Runs cost, caching, and batch calculations across every priced chat model in LiteLLM asserting zero `NaN`/`Infinity`/negative savings and strict monotonicity in `<2s`.
+4. **485-row OpenRouter CSV stress test:** Feeds all 485 live OpenRouter model IDs through `parseUsageCsv()` cleanly.
+5. **Real `:batch` discount verification:** Confirms OpenRouter `:batch` variants apply an exact 50% discount on real models.

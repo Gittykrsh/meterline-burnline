@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowLeft, Code2, Flame } from "lucide-react";
 import { HistoricalPricingSection } from "@/components/HistoricalPricingSection";
 import { ModelsExplorer } from "@/components/ModelsExplorer";
+import { OfficialDatasetsCard } from "@/components/OfficialDatasetsCard";
 import { PRICING_CHECKED_DATE } from "@/lib/models";
 
 export const metadata: Metadata = {
@@ -65,6 +66,8 @@ export default function ModelsPage() {
         </div>
 
         <ModelsExplorer />
+
+        <OfficialDatasetsCard />
 
         <HistoricalPricingSection />
 

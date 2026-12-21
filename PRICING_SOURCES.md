@@ -50,3 +50,8 @@ Every price in `src/lib/models.ts` traces to an official provider pricing page v
 ## Historical 3-Year Dataset (2024–2026)
 - `src/data/historical-pricing.ts` and downloadable `public/data/llm-pricing-history-2024-2026.csv` contain **51 real published API price snapshots** across `2024`, `2025`, and `2026` for all 6 providers (used for trend visualization on `/models`; live cost calculations always use current 2026 rates above).
 - Sources include each provider's official pricing docs above plus launch/price-cut announcements (e.g., OpenAI GPT-4o / GPT-4o-mini / GPT-5, Anthropic Claude 3 / 3.5 / 4.5 / 5.5, Google Gemini 1.5 / 2.0 / 2.5 / 4, Mistral Large 2 / Small Sep 2024 cut, DeepSeek-V3 / R1 / V4, and Together AI Llama 3 / 3.1 / 3.3).
+
+## Automated Official Registry Cross-Check
+Downloaded and verified in `tests/official-dataset.test.ts` (`19/19` exact match on input/output/cache-read prices):
+- **LiteLLM `model_prices_and_context_window.json`** (6.17 MB, 7,639 entries, 167 providers) — https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json — downloaded 2026-12-22
+- **OpenRouter `/api/v1/models`** (973 KB, 485 live models, 68 providers, incl. `:batch` tiers) — https://openrouter.ai/api/v1/models — downloaded 2026-12-22
