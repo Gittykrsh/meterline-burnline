@@ -1,0 +1,104 @@
+{
+  "dataset": "allenai/WildChat-1M",
+  "sourceUrl": "https://huggingface.co/datasets/allenai/WildChat-1M",
+  "license": "ODC-BY",
+  "analyzedAt": "2026-12-22",
+  "rawSizeBytes": 3360224054,
+  "rawSizeGB": 3.13,
+  "shardCount": 14,
+  "tokenEstimator": "chars / 4 (standard GPT/Claude English-multilingual heuristic)",
+  "totals": {
+    "conversations": 837987,
+    "apiTurns": 1960059,
+    "multiTurnConversations": 331481,
+    "multiTurnShare": 0.3956,
+    "totalInputTokensEst": 2496733637,
+    "totalOutputTokensEst": 653068908,
+    "repeatedPrefixTokensEst": 2058895540,
+    "empiricalRepeatedPrefixShare": 0.8246
+  },
+  "inputTokensPerTurn": {
+    "mean": 860.9,
+    "p25": 42.0,
+    "p50": 312.0,
+    "p75": 968.0,
+    "p90": 2170.0,
+    "p95": 3120.1,
+    "p99": 7156.0
+  },
+  "outputTokensPerTurn": {
+    "mean": 301.9,
+    "p25": 83.0,
+    "p50": 208.0,
+    "p75": 445.0,
+    "p90": 688.0,
+    "p95": 858.0,
+    "p99": 1311.0
+  },
+  "turnsPerConversation": {
+    "mean": 2.3,
+    "p25": 1.0,
+    "p50": 1.0,
+    "p75": 2.0,
+    "p90": 5.0,
+    "p95": 7.0,
+    "p99": 14.0
+  },
+  "topLanguages": [
+    {
+      "language": "English",
+      "count": 478497
+    },
+    {
+      "language": "Chinese",
+      "count": 119302
+    },
+    {
+      "language": "Russian",
+      "count": 87127
+    },
+    {
+      "language": "French",
+      "count": 26977
+    },
+    {
+      "language": "Spanish",
+      "count": 20446
+    },
+    {
+      "language": "German",
+      "count": 16865
+    },
+    {
+      "language": "Arabic",
+      "count": 11919
+    },
+    {
+      "language": "Portuguese",
+      "count": 10386
+    }
+  ],
+  "sourceModels": [
+    {
+      "model": "gpt-3.5-turbo-0613",
+      "count": 371271
+    },
+    {
+      "model": "gpt-3.5-turbo-0301",
+      "count": 195157
+    },
+    {
+      "model": "gpt-4-1106-preview",
+      "count": 98905
+    },
+    {
+      "model": "gpt-4-0125-preview",
+      "count": 61951
+    },
+    {
+      "model": "gpt-3.5-turbo-0125",
+      "count": 57426
+    }
+  ],
+  "processingSeconds": 130.1
+}

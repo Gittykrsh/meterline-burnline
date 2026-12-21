@@ -6,7 +6,7 @@ Run all tests locally or in CI with:
 npm run test
 ```
 
-## Test Inventory (36 automated tests)
+## Test Inventory (39 automated tests)
 
 ### `tests/cost-engine.test.ts` (7 tests)
 1. **Baseline list-price calculation:** Verifies exact monthly spend computation from published per-1M token input/output rates (`gpt-6.3-astra`: 100K reqs × 1,000 in / 500 out = `$2,800.00`).
@@ -57,3 +57,8 @@ npm run test
 3. **4,469-model cost-engine stress test:** Runs cost, caching, and batch calculations across every priced chat model in LiteLLM asserting zero `NaN`/`Infinity`/negative savings and strict monotonicity in `<2s`.
 4. **485-row OpenRouter CSV stress test:** Feeds all 485 live OpenRouter model IDs through `parseUsageCsv()` cleanly.
 5. **Real `:batch` discount verification:** Confirms OpenRouter `:batch` variants apply an exact 50% discount on real models.
+
+### `tests/wildchat-benchmark.test.ts` (3 tests — 3.13 GB WildChat-1M benchmark)
+1. **Multi-GB provenance & shard coverage:** Confirms `14` Parquet shards (`3.13 GB`), `837,987` conversations, and `1,960,059` API turns.
+2. **Percentile monotonicity & cache-share bounds:** Verifies `p25 ≤ p50 ≤ p75 ≤ p90 ≤ p95 ≤ p99` across input/output/turn distributions and valid repeated-prefix share.
+3. **3.15B-token cost-engine scale test:** Runs `calculateLineCost()` across the full empirical WildChat-1M volume cleanly with zero numerical overflow.

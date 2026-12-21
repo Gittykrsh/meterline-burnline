@@ -4,6 +4,7 @@ import { ArrowLeft, Code2, Flame } from "lucide-react";
 import { HistoricalPricingSection } from "@/components/HistoricalPricingSection";
 import { ModelsExplorer } from "@/components/ModelsExplorer";
 import { OfficialDatasetsCard } from "@/components/OfficialDatasetsCard";
+import { WildChatBenchmarkCard } from "@/components/WildChatBenchmarkCard";
 import { PRICING_CHECKED_DATE } from "@/lib/models";
 
 export const metadata: Metadata = {
@@ -68,6 +69,8 @@ export default function ModelsPage() {
         <ModelsExplorer />
 
         <OfficialDatasetsCard />
+
+        <WildChatBenchmarkCard />
 
         <HistoricalPricingSection />
 

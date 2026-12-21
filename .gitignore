@@ -23,3 +23,6 @@ Thumbs.db
 # Misc
 *.tsbuildinfo
 next-env.d.ts
+
+# Large raw datasets downloaded locally (never commit GBs to GitHub)
+data/raw/
