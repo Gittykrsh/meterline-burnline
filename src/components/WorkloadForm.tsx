@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Plus, Trash2 } from "lucide-react";
+import { AlertTriangle, Copy, Plus, Trash2 } from "lucide-react";
 import {
   PROVIDERS,
   PROVIDER_LABELS,
@@ -80,6 +80,20 @@ export function WorkloadForm({
   function addLine() {
     if (lines.length >= 10) return;
     onChange([...lines, createEmptyLine()]);
+  }
+
+  function duplicateLine(index: number) {
+    if (lines.length >= 10) return;
+    const source = lines[index];
+    if (!source) return;
+    const copy: WorkloadLine = {
+      ...source,
+      id: `line-${Math.random().toString(36).slice(2, 8)}`,
+      label: `${source.label} (copy)`.slice(0, 120),
+    };
+    const next = [...lines];
+    next.splice(index + 1, 0, copy);
+    onChange(next);
   }
 
   function removeLine(index: number) {
@@ -173,17 +187,29 @@ export function WorkloadForm({
                   {inferred.has("label") && <InferredBadge />}
                 </div>
 
-                {lines.length > 1 && (
+                <div className="flex items-center gap-1">
                   <button
                     type="button"
-                    onClick={() => removeLine(index)}
-                    aria-label={`Remove workload line ${line.label}`}
-                    className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-500 transition hover:bg-rose-50 hover:text-rose-700"
+                    onClick={() => duplicateLine(index)}
+                    disabled={lines.length >= 10}
+                    aria-label={`Duplicate workload line ${line.label}`}
+                    className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 disabled:opacity-40"
                   >
-                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    Remove
+                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                    Duplicate
                   </button>
-                )}
+                  {lines.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => removeLine(index)}
+                      aria-label={`Remove workload line ${line.label}`}
+                      className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-500 transition hover:bg-rose-50 hover:text-rose-700"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      Remove
+                    </button>
+                  )}
+                </div>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -397,6 +423,19 @@ export function WorkloadForm({
                   </div>
                 </div>
               </div>
+
+              {/* Inline warning when volume or tokens are zero */}
+              {(line.requestsPerMonth <= 0 ||
+                line.avgInputTokens <= 0 ||
+                line.avgOutputTokens <= 0) && (
+                <p
+                  role="alert"
+                  className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"
+                >
+                  Enter values above 0 for requests/month, input tokens, and
+                  output tokens to see accurate savings.
+                </p>
+              )}
 
               {/* Batch slider row */}
               <div className="mt-4 rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">

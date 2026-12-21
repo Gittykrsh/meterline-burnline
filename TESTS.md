@@ -6,7 +6,7 @@ Run all tests locally or in CI with:
 npm run test
 ```
 
-## Test Inventory (16 automated tests)
+## Test Inventory (20 automated tests)
 
 ### `tests/cost-engine.test.ts` (7 tests)
 1. **Baseline list-price calculation:** Verifies exact monthly spend computation from published per-1M token input/output rates (`gpt-6.3-astra`: 100K reqs × 1,000 in / 500 out = `$2,800.00`).
@@ -29,3 +29,9 @@ npm run test
 2. **OpenAI usage export aggregation:** Aggregates multi-row `snapshot_id` / `n_requests` / `n_context_tokens_total` / `n_generated_tokens_total` exports by model and flags mapped legacy IDs as `inferredFields`.
 3. **Anthropic usage export + cache share detection:** Detects Anthropic format, maps legacy Sonnet IDs, and computes `repeatedPrefixShare` from `cache_read_input_tokens`.
 4. **Malformed CSV rejection:** Confirms missing rows or unrecognized columns fail gracefully with actionable error messages.
+
+### `tests/guard.test.ts` (4 tests — Abuse protection & PII stripping)
+1. **Per-IP rate limit enforcement:** Verifies fixed-window limits block excess requests per IP while keeping separate IPs isolated.
+2. **Hard daily LLM spend cap:** Confirms `reserveDailyLlmBudget()` rejects calls that would push daily spend past `$5.00`.
+3. **Post-call budget reconciliation:** Confirms unused reserved budget (and failed/timed-out calls) are refunded accurately.
+4. **Public report PII stripping:** Verifies `getPublicReportById()` never exposes `email` or `company` fields from stored reports.

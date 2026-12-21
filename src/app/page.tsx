@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { BurnlineApp } from "@/components/BurnlineApp";
 import { ArrowDown, CheckCircle2, Flame } from "lucide-react";
 
@@ -48,6 +49,12 @@ export default function HomePage() {
             >
               Calculator
             </a>
+            <Link
+              href="/models"
+              className="font-medium text-slate-700 hover:text-emerald-700"
+            >
+              Models
+            </Link>
             <a
               href="#faq"
               className="font-medium text-slate-700 hover:text-emerald-700"

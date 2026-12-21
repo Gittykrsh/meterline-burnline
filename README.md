@@ -21,6 +21,7 @@ _Add 3+ screenshots before submission:_
 - **Lead capture & abuse protection:** Email asked strictly *after* results. Per-IP rate limiting, 2,000-char max input, and a hard `$5.00/day` LLM spend cap.
 - **Shareable public URLs (`/r/[id]`):** Strips email and company name at the database query layer, includes one-click Copy / X / LinkedIn share buttons, and generates dynamic Open Graph images for both `/` and `/r/[id]`.
 - **Bonus — CSV Usage Import:** Client-side upload for OpenAI, Anthropic, or generic Burnline CSV exports (with a downloadable sample template), aggregating rows by model and flagging inferred fields for review before calculating.
+- **Bonus — Model Explorer (`/models`) & Embeddable Widget (`/embed` + `public/embed.js`):** Interactive filterable/sortable 19-model rate card with official source links, plus a drop-in `<script>` tag bloggers can embed in posts.
 
 ## Quick Start
 
