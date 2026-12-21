@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Code2, Flame } from "lucide-react";
+import { HistoricalPricingSection } from "@/components/HistoricalPricingSection";
 import { ModelsExplorer } from "@/components/ModelsExplorer";
 import { PRICING_CHECKED_DATE } from "@/lib/models";
 
@@ -64,6 +65,8 @@ export default function ModelsPage() {
         </div>
 
         <ModelsExplorer />
+
+        <HistoricalPricingSection />
 
         {/* Bonus: Embeddable widget snippet */}
         <section

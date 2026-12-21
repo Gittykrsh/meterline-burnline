@@ -46,3 +46,7 @@ Every price in `src/lib/models.ts` traces to an official provider pricing page v
 - Llama 3.3 70B Instruct: input $1.04 / output $1.04 per 1M tokens — https://www.together.ai/pricing — checked 2026-12-21
 - Llama 3.1 8B Instruct: input $0.18 / output $0.18 per 1M tokens — https://www.together.ai/pricing — checked 2026-12-21
 - Prompt caching & Batch API: Not applied on standard multi-tenant serverless pricing (`supportsCaching = false`, `batchDiscount = 0`).
+
+## Historical 3-Year Dataset (2024–2026)
+- `src/data/historical-pricing.ts` and downloadable `public/data/llm-pricing-history-2024-2026.csv` contain **51 real published API price snapshots** across `2024`, `2025`, and `2026` for all 6 providers (used for trend visualization on `/models`; live cost calculations always use current 2026 rates above).
+- Sources include each provider's official pricing docs above plus launch/price-cut announcements (e.g., OpenAI GPT-4o / GPT-4o-mini / GPT-5, Anthropic Claude 3 / 3.5 / 4.5 / 5.5, Google Gemini 1.5 / 2.0 / 2.5 / 4, Mistral Large 2 / Small Sep 2024 cut, DeepSeek-V3 / R1 / V4, and Together AI Llama 3 / 3.1 / 3.3).
