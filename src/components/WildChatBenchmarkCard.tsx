@@ -125,10 +125,39 @@ export function WildChatBenchmarkCard() {
         </div>
       </div>
 
+      {/* Data cleaning audit strip */}
+      <div className="rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3 text-xs text-slate-700">
+        <span className="font-semibold text-slate-900">Data cleaning audit:</span>{" "}
+        {benchmark.cleaningAudit.rawRows.toLocaleString("en-US")} raw rows →{" "}
+        <strong className="text-emerald-800">
+          {benchmark.cleaningAudit.cleanConversationsKept.toLocaleString("en-US")}{" "}
+          clean ({formatPercent(benchmark.cleaningAudit.retentionRate * 100)} kept)
+        </strong>{" "}
+        · dropped{" "}
+        <span className="font-mono">
+          {benchmark.cleaningAudit.droppedDuplicateHash.toLocaleString("en-US")}
+        </span>{" "}
+        duplicates,{" "}
+        <span className="font-mono">
+          {benchmark.cleaningAudit.droppedRedactedFlagged.toLocaleString("en-US")}
+        </span>{" "}
+        redacted,{" "}
+        <span className="font-mono">
+          {benchmark.cleaningAudit.droppedBlankOrInvalidMessages.toLocaleString("en-US")}
+        </span>{" "}
+        blank/invalid msgs, and{" "}
+        <span className="font-mono">
+          {benchmark.cleaningAudit.droppedOutlierTurnsOver128k}
+        </span>{" "}
+        outlier turns &gt;128K tokens.
+      </div>
+
       {/* Percentile bars */}
       <div className="space-y-2.5">
         <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-          Input tokens per API turn (first 1.5M sampled turns, est. chars / 4)
+          Input tokens per API turn (exact across all{" "}
+          {totals.apiTurns.toLocaleString("en-US")} clean turns, zero sampling
+          bias)
         </p>
         {pctRows.map((row) => (
           <div key={row.key} className="flex items-center gap-3 text-xs">

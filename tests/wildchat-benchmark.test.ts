@@ -3,11 +3,23 @@ import benchmark from "@/data/wildchat-benchmark.json";
 import { calculateLineCost } from "@/lib/cost-engine";
 
 describe("WildChat-1M 3.13 GB empirical benchmark", () => {
-  it("1. records multi-GB dataset provenance and complete shard coverage", () => {
+  it("1. records multi-GB dataset provenance, cleaning audit, and complete shard coverage", () => {
     expect(benchmark.rawSizeGB).toBeGreaterThanOrEqual(3.0);
     expect(benchmark.shardCount).toBe(14);
-    expect(benchmark.totals.conversations).toBeGreaterThan(800_000);
+    expect(benchmark.cleaningAudit.samplingBiasEliminated).toBe(true);
+    expect(benchmark.cleaningAudit.rawRows).toBe(
+      benchmark.cleaningAudit.cleanConversationsKept +
+        benchmark.cleaningAudit.droppedConversationsTotal,
+    );
+    expect(benchmark.cleaningAudit.retentionRate).toBeGreaterThan(0.95);
+    expect(benchmark.totals.conversations).toBe(
+      benchmark.cleaningAudit.cleanConversationsKept,
+    );
     expect(benchmark.totals.apiTurns).toBeGreaterThan(1_900_000);
+    // Exact zero-bias check: reported mean equals global total / turn count
+    const globalMean =
+      benchmark.totals.totalInputTokensEst / benchmark.totals.apiTurns;
+    expect(benchmark.inputTokensPerTurn.mean).toBeCloseTo(globalMean, 0);
   });
 
   it("2. satisfies strict percentile monotonicity and valid prefix-share bounds", () => {

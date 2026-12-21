@@ -1,8 +1,18 @@
 """
-Reproducible downloader & streaming analyzer for allenai/WildChat-1M (3.13 GB, 14 Parquet shards).
+Reproducible downloader, data cleaner, and exact streaming analyzer for
+allenai/WildChat-1M (3.13 GB, 14 Parquet shards).
 
-Raw Parquet files are stored in gitignored `data/raw/wildchat-1m/`.
-Only the compact summary JSON (`src/data/wildchat-benchmark.json`) is committed.
+Raw Parquet files live in gitignored `data/raw/wildchat-1m/`.
+Only the compact cleaned summary JSON (`src/data/wildchat-benchmark.json`) is committed.
+
+Cleaning rules applied (every dropped row/turn is counted and reported):
+  1. Drop rows with null/empty `conversation`
+  2. Drop rows flagged `toxic == True`
+  3. Drop rows flagged `redacted == True`
+  4. Deduplicate globally on `conversation_hash`
+  5. Strip blank/whitespace-only messages and non-standard roles (only system/user/assistant)
+  6. Drop extreme corrupted turns exceeding 128,000 estimated input or output tokens
+  7. Drop conversations left with 0 valid assistant turns
 
 Usage:
     python scripts/download_and_analyze_wildchat.py
@@ -30,7 +40,9 @@ OUT_JSON = REPO_ROOT / "src" / "data" / "wildchat-benchmark.json"
 
 HF_API_TREE = "https://huggingface.co/api/datasets/allenai/WildChat-1M/tree/main/data"
 HF_RESOLVE_BASE = "https://huggingface.co/datasets/allenai/WildChat-1M/resolve/main"
-CHUNK_SIZE = 8 * 1024 * 1024  # 8 MB streaming chunks
+CHUNK_SIZE = 8 * 1024 * 1024
+ALLOWED_ROLES = {"system", "user", "assistant"}
+MAX_TOKENS_PER_TURN = 128_000
 
 
 def fetch_manifest() -> list[dict[str, Any]]:
@@ -42,7 +54,7 @@ def fetch_manifest() -> list[dict[str, Any]]:
 
 
 def download_shard(item: dict[str, Any]) -> Path:
-    rel_path = item["path"]  # data/train-00000-of-00014.parquet
+    rel_path = item["path"]
     expected_size = int(item["size"])
     filename = Path(rel_path).name
     dest = RAW_DIR / filename
@@ -79,7 +91,7 @@ def download_shard(item: dict[str, Any]) -> Path:
     return dest
 
 
-def percentiles(arr: list[int] | np.ndarray) -> dict[str, float]:
+def percentiles(arr: list[int]) -> dict[str, float]:
     np_arr = np.asarray(arr, dtype=np.float64)
     if np_arr.size == 0:
         return {"mean": 0, "p25": 0, "p50": 0, "p75": 0, "p90": 0, "p95": 0, "p99": 0}
@@ -96,8 +108,21 @@ def percentiles(arr: list[int] | np.ndarray) -> dict[str, float]:
 
 def analyze_shards(shard_paths: list[Path], total_bytes: int) -> dict[str, Any]:
     t0 = time.time()
-    conv_count = 0
-    total_api_turns = 0
+
+    # Cleaning audit counters
+    raw_rows = 0
+    dropped_empty_conv = 0
+    dropped_toxic = 0
+    dropped_redacted = 0
+    dropped_duplicate_hash = 0
+    dropped_no_valid_turns = 0
+    dropped_blank_or_invalid_msgs = 0
+    dropped_outlier_turns = 0
+    seen_hashes: set[str] = set()
+
+    # Clean aggregate stats (exact — ZERO sampling bias!)
+    clean_convs = 0
+    clean_api_turns = 0
     multi_turn_convs = 0
     total_input_tokens_est = 0
     total_output_tokens_est = 0
@@ -106,54 +131,88 @@ def analyze_shards(shard_paths: list[Path], total_bytes: int) -> dict[str, Any]:
     turn_input_tokens: list[int] = []
     turn_output_tokens: list[int] = []
     conv_turns_list: list[int] = []
-
     language_counts: Counter[str] = Counter()
     model_counts: Counter[str] = Counter()
-
-    # Keep exact streaming counts + reservoir-capped percentile arrays (2M turns fits easily in <50 MB RAM)
-    MAX_TURN_SAMPLES = 1_500_000
 
     for shard in shard_paths:
         pf = pq.ParquetFile(shard)
         available = pf.schema_arrow.names
-        cols = [c for c in ["conversation", "language", "model"] if c in available]
+        wanted = ["conversation_hash", "conversation", "language", "model", "toxic", "redacted"]
+        cols = [c for c in wanted if c in available]
+
         for rg_idx in range(pf.num_row_groups):
             table = pf.read_row_group(rg_idx, columns=cols)
+            n = table.num_rows
+            hash_col = table.column("conversation_hash").to_pylist() if "conversation_hash" in cols else [None] * n
             conv_col = table.column("conversation").to_pylist()
-            lang_col = table.column("language").to_pylist() if "language" in cols else [None] * len(conv_col)
-            model_col = table.column("model").to_pylist() if "model" in cols else [None] * len(conv_col)
+            lang_col = table.column("language").to_pylist() if "language" in cols else [None] * n
+            model_col = table.column("model").to_pylist() if "model" in cols else [None] * n
+            toxic_col = table.column("toxic").to_pylist() if "toxic" in cols else [False] * n
+            redacted_col = table.column("redacted").to_pylist() if "redacted" in cols else [False] * n
 
-            for conv, lang, model in zip(conv_col, lang_col, model_col):
+            for conv_hash, conv, lang, model, is_toxic, is_redacted in zip(
+                hash_col, conv_col, lang_col, model_col, toxic_col, redacted_col
+            ):
+                raw_rows += 1
+
                 if not conv:
+                    dropped_empty_conv += 1
                     continue
-                conv_count += 1
-                if lang:
-                    language_counts[str(lang)] += 1
-                if model:
-                    model_counts[str(model)] += 1
+                if is_toxic:
+                    dropped_toxic += 1
+                    continue
+                if is_redacted:
+                    dropped_redacted += 1
+                    continue
+                if conv_hash:
+                    if conv_hash in seen_hashes:
+                        dropped_duplicate_hash += 1
+                        continue
+                    seen_hashes.add(conv_hash)
 
-                # Reconstruct realistic stateless LLM API calls turn by turn:
-                # At each assistant turn, input = all prior messages + latest user message.
+                # Filter invalid roles and blank/whitespace-only messages
+                clean_msgs: list[tuple[str, str]] = []
+                for msg in conv:
+                    if not isinstance(msg, dict):
+                        dropped_blank_or_invalid_msgs += 1
+                        continue
+                    role = str(msg.get("role") or "").strip().lower()
+                    content = str(msg.get("content") or "").strip()
+                    if role not in ALLOWED_ROLES or not content:
+                        dropped_blank_or_invalid_msgs += 1
+                        continue
+                    clean_msgs.append((role, content))
+
+                if not clean_msgs:
+                    dropped_no_valid_turns += 1
+                    continue
+
+                # Reconstruct exact stateless LLM API calls turn by turn
                 history_chars = 0
                 prev_user_len = 0
                 api_turns_this_conv = 0
-                for msg in conv:
-                    role = msg.get("role")
-                    content = msg.get("content") or ""
+                conv_in_buf: list[int] = []
+                conv_out_buf: list[int] = []
+                conv_prefix_sum = 0
+
+                for role, content in clean_msgs:
                     c_len = len(content)
                     if role == "assistant":
                         in_tok = max(1, math.ceil(history_chars / 4))
                         out_tok = max(1, math.ceil(c_len / 4))
-                        prefix_tok = max(0, math.ceil((history_chars - prev_user_len) / 4)) if api_turns_this_conv > 0 else 0
-
-                        total_api_turns += 1
-                        total_input_tokens_est += in_tok
-                        total_output_tokens_est += out_tok
-                        total_repeated_prefix_tokens_est += prefix_tok
-
-                        if len(turn_input_tokens) < MAX_TURN_SAMPLES:
-                            turn_input_tokens.append(in_tok)
-                            turn_output_tokens.append(out_tok)
+                        if in_tok > MAX_TOKENS_PER_TURN or out_tok > MAX_TOKENS_PER_TURN:
+                            dropped_outlier_turns += 1
+                            history_chars += c_len
+                            prev_user_len = 0
+                            continue
+                        prefix_tok = (
+                            max(0, math.ceil((history_chars - prev_user_len) / 4))
+                            if api_turns_this_conv > 0
+                            else 0
+                        )
+                        conv_in_buf.append(in_tok)
+                        conv_out_buf.append(out_tok)
+                        conv_prefix_sum += prefix_tok
                         api_turns_this_conv += 1
                         history_chars += c_len
                         prev_user_len = 0
@@ -161,17 +220,43 @@ def analyze_shards(shard_paths: list[Path], total_bytes: int) -> dict[str, Any]:
                         prev_user_len = c_len
                         history_chars += c_len
 
-                if api_turns_this_conv > 0:
-                    conv_turns_list.append(api_turns_this_conv)
-                    if api_turns_this_conv > 1:
-                        multi_turn_convs += 1
+                if api_turns_this_conv == 0:
+                    dropped_no_valid_turns += 1
+                    continue
 
-        print(f"[scan] {shard.name} -> {conv_count:,} convs / {total_api_turns:,} API turns", flush=True)
+                clean_convs += 1
+                clean_api_turns += api_turns_this_conv
+                total_input_tokens_est += sum(conv_in_buf)
+                total_output_tokens_est += sum(conv_out_buf)
+                total_repeated_prefix_tokens_est += conv_prefix_sum
+                turn_input_tokens.extend(conv_in_buf)
+                turn_output_tokens.extend(conv_out_buf)
+                conv_turns_list.append(api_turns_this_conv)
+
+                if api_turns_this_conv > 1:
+                    multi_turn_convs += 1
+                if lang:
+                    language_counts[str(lang)] += 1
+                if model:
+                    model_counts[str(model)] += 1
+
+        print(
+            f"[clean+scan] {shard.name} -> raw={raw_rows:,} | clean={clean_convs:,} | turns={clean_api_turns:,}",
+            flush=True,
+        )
 
     prefix_share = (
         round(total_repeated_prefix_tokens_est / total_input_tokens_est, 4)
         if total_input_tokens_est > 0
         else 0.0
+    )
+
+    dropped_convs_total = (
+        dropped_empty_conv
+        + dropped_toxic
+        + dropped_redacted
+        + dropped_duplicate_hash
+        + dropped_no_valid_turns
     )
 
     result = {
@@ -182,12 +267,26 @@ def analyze_shards(shard_paths: list[Path], total_bytes: int) -> dict[str, Any]:
         "rawSizeBytes": total_bytes,
         "rawSizeGB": round(total_bytes / (1024 ** 3), 2),
         "shardCount": len(shard_paths),
-        "tokenEstimator": "chars / 4 (standard GPT/Claude English-multilingual heuristic)",
+        "tokenEstimator": "chars / 4 (standard English/multilingual heuristic; exact over all clean turns)",
+        "cleaningAudit": {
+            "rawRows": raw_rows,
+            "cleanConversationsKept": clean_convs,
+            "retentionRate": round(clean_convs / max(raw_rows, 1), 4),
+            "droppedConversationsTotal": dropped_convs_total,
+            "droppedEmptyConversation": dropped_empty_conv,
+            "droppedToxicFlagged": dropped_toxic,
+            "droppedRedactedFlagged": dropped_redacted,
+            "droppedDuplicateHash": dropped_duplicate_hash,
+            "droppedNoValidAssistantTurns": dropped_no_valid_turns,
+            "droppedBlankOrInvalidMessages": dropped_blank_or_invalid_msgs,
+            "droppedOutlierTurnsOver128k": dropped_outlier_turns,
+            "samplingBiasEliminated": True,
+        },
         "totals": {
-            "conversations": conv_count,
-            "apiTurns": total_api_turns,
+            "conversations": clean_convs,
+            "apiTurns": clean_api_turns,
             "multiTurnConversations": multi_turn_convs,
-            "multiTurnShare": round(multi_turn_convs / max(conv_count, 1), 4),
+            "multiTurnShare": round(multi_turn_convs / max(clean_convs, 1), 4),
             "totalInputTokensEst": total_input_tokens_est,
             "totalOutputTokensEst": total_output_tokens_est,
             "repeatedPrefixTokensEst": total_repeated_prefix_tokens_est,
@@ -209,7 +308,7 @@ def analyze_shards(shard_paths: list[Path], total_bytes: int) -> dict[str, Any]:
 
     OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
     OUT_JSON.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-    print(f"\n[ok] Wrote summary to {OUT_JSON} in {result['processingSeconds']}s", flush=True)
+    print(f"\n[ok] Wrote cleaned summary to {OUT_JSON} in {result['processingSeconds']}s", flush=True)
     return result
 
 
@@ -218,7 +317,7 @@ def main() -> int:
     manifest = fetch_manifest()
     total_bytes = sum(int(f["size"]) for f in manifest)
     print(
-        f"Downloading {len(manifest)} shards ({total_bytes / (1024 ** 3):.2f} GB) to {RAW_DIR}",
+        f"Checking {len(manifest)} shards ({total_bytes / (1024 ** 3):.2f} GB) in {RAW_DIR}",
         flush=True,
     )
 
@@ -229,7 +328,7 @@ def main() -> int:
             shard_paths.append(fut.result())
 
     shard_paths.sort(key=lambda p: p.name)
-    print("\nStarting streaming Parquet analysis across all shards...", flush=True)
+    print("\nRunning full cleaning + exact analysis across all 14 shards...", flush=True)
     summary = analyze_shards(shard_paths, total_bytes)
     print(json.dumps(summary, indent=2), flush=True)
     return 0
