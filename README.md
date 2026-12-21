@@ -1,0 +1,76 @@
+# Burnline — Free LLM API Cost Optimizer (by Meterline)
+
+Burnline helps engineers and founders stop overpaying for LLM API calls. Describe your workload in plain English (or fill the structured form), compare 19 current models across 6 providers, and get an instant, deterministic breakdown of model downgrades, prompt caching, batch pricing, smart routing, and Meterline's assumed 20% committed-use discount.
+
+**Live URL:** _Add your deployed Vercel URL here before submission_
+**Demo Video:** _Add your Loom / YouTube demo link here before submission_
+
+## Screenshots
+
+_Add 3+ screenshots before submission:_
+1. Plain-English intake + review form highlighting inferred fields (`docs/screenshots/01-intake.png`)
+2. Results breakdown with headline savings and lever contribution chart (`docs/screenshots/02-results.png`)
+3. Public shareable report page `/r/[id]` with stripped PII (`docs/screenshots/03-share.png`)
+
+## Features
+
+- **6 providers, 19 models** (verified 2026-12-21): OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, and Meta Llama on Together AI.
+- **Plain-English intake (only AI call):** Gemini Flash parses natural language into structured JSON, double-checked with Zod, with amber **Inferred** badges for review before calculating. Fails gracefully to the manual form if AI is down, timed out, over cap, or disabled.
+- **Deterministic cost engine:** Strict non-overlapping lever order (`downgrade → caching → batch → routing → Meterline 20%`). Zero double-counting.
+- **Honest edge states:** Highlights Meterline call booking when savings exceed `$1,000/mo`; skips inflated pitches and offers price-drop alerts when savings are `<$50/mo`.
+- **Lead capture & abuse protection:** Email asked strictly *after* results. Per-IP rate limiting, 2,000-char max input, and a hard `$5.00/day` LLM spend cap.
+- **Shareable public URLs (`/r/[id]`):** Strips email and company name at the database query layer, includes one-click Copy / X / LinkedIn share buttons, and generates dynamic Open Graph images for both `/` and `/r/[id]`.
+- **Bonus — CSV Usage Import:** Client-side upload for OpenAI, Anthropic, or generic Burnline CSV exports (with a downloadable sample template), aggregating rows by model and flagging inferred fields for review before calculating.
+- **Bonus — Launch Post:** Ready-to-publish X thread and Show HN draft in [LAUNCH_POST.md](LAUNCH_POST.md).
+
+## Quick Start
+
+### 1. Install & run locally
+
+```bash
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+Open http://localhost:3000. The app works out of the box even with no API keys set (manual form + local in-memory fallback store + deterministic engine).
+
+### 2. Verify code quality
+
+```bash
+npm run lint
+npm run typecheck
+npm run test
+npm run build
+```
+
+### 3. Deploy to Vercel
+
+1. Push this repo to GitHub and import it into Vercel.
+2. Provision a **Neon Serverless Postgres** database and run `db/schema.sql` (tables are also auto-created lazily on first request).
+3. Configure the environment variables below in Vercel Project Settings.
+4. Set `NEXT_PUBLIC_SITE_URL` to your deployed `https://...` domain so share URLs and Open Graph tags resolve properly.
+
+## Environment Variables
+
+| Variable | Required? | Default | Purpose |
+| :--- | :---: | :--- | :--- |
+| `NEXT_PUBLIC_SITE_URL` | Prod | `http://localhost:3000` | Base URL for share links and OG metadata |
+| `GEMINI_API_KEY` | Optional | — | Server-side key for plain-English intake |
+| `GEMINI_MODEL` | Optional | `gemini-2.5-flash` | Gemini model ID for extraction |
+| `AI_INTAKE_ENABLED` | Optional | `true` | Kill-switch (`false` disables AI intake cleanly) |
+| `LLM_DAILY_CAP_USD` | Optional | `5.00` | Hard daily LLM spend cap (clamped to `≤$5.00`) |
+| `INTAKE_RATE_LIMIT_PER_HOUR` | Optional | `10` | Per-IP hourly rate limit on `/api/intake` |
+| `DATABASE_URL` | Prod | — | Neon Postgres connection string |
+| `RESEND_API_KEY` | Optional | — | Transactional email API key (Resend) |
+| `RESEND_FROM_EMAIL` | Optional | `Burnline <reports@example.com>` | Verified sender address in Resend |
+| `REPORT_RATE_LIMIT_PER_HOUR` | Optional | `10` | Per-IP hourly rate limit on `/api/reports` |
+| `NEXT_PUBLIC_METERLINE_BOOKING_URL` | Optional | `https://cal.com/meterline-demo/15min` | Booking link shown when savings `>$1,000/mo` |
+
+## Decisions (5 Trade-offs)
+
+1. **Deterministic TypeScript engine instead of LLM-generated math:** LLMs routinely double-count discounts, confuse cached vs. uncached token pricing, and produce inconsistent runs. Restricting Gemini strictly to natural-language intake makes every dollar figure reproducible, testable, and auditable.
+2. **Next.js App Router + Vercel over a separate SPA + API server:** Colocating SSR pages, server-only API routes, and `next/og` dynamic Open Graph images in one typed repo cuts deployment friction and guarantees secret keys never touch the client bundle.
+3. **Zero-dependency CSS/SVG bar chart over Recharts/Chart.js:** Shipping a lightweight semantic stacked bar chart keeps the client bundle small for high mobile Lighthouse Performance scores while supporting crisp accessibility labels.
+4. **Strict non-overlapping lever order (`downgrade → caching → batch → routing → committed`):** Applying caching/batch to a model you just recommended replacing inflates savings. Computing each lever only against remaining spend guarantees exact mathematical additivity.
+5. **Conservative fallback pricing for DeepSeek & Together AI:** DeepSeek's API charges peak/off-peak rates and has no batch API; Together AI's serverless Llama tier omits prompt caching and batch discounts. Modelling peak rates conservatively and disabling unsupported levers earns engineer trust over inflated savings numbers.

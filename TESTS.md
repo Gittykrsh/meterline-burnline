@@ -1,0 +1,31 @@
+# Automated Tests
+
+Run all tests locally or in CI with:
+
+```bash
+npm run test
+```
+
+## Test Inventory (16 automated tests)
+
+### `tests/cost-engine.test.ts` (7 tests)
+1. **Baseline list-price calculation:** Verifies exact monthly spend computation from published per-1M token input/output rates (`gpt-6.3-astra`: 100K reqs × 1,000 in / 500 out = `$2,800.00`).
+2. **Zero double-counting & exact lever additivity:** Proves all 5 levers are non-negative, their sum telescopes exactly to `currentMonthlyCost - meterlineMonthlyCost`, caching is evaluated on the *recommended* model rather than the replaced flagship, and Meterline's committed discount is exactly 20% of post-routing spend.
+3. **`must_stay_frontier` constraint enforcement:** Verifies that frontier-locked workloads only recommend Tier `3` models and skip smart routing down to Tier `1`.
+4. **Minimum prompt-cache token threshold:** Confirms caching yields `$0` when repeated prefix tokens fall below the provider's minimum (`1,024` tokens on OpenAI).
+5. **No-batch / no-cache provider handling:** Verifies models without caching or a 24h batch API (`together` serverless Llama, `deepseek` batch) never fabricate unsupported discounts.
+6. **Headline savings tier classification:** Verifies `>$1,000/mo` triggers the `"high"` tier (Meterline call CTA) and `<$50/mo` triggers the `"low"` tier (honest "already efficient" banner).
+7. **Top 3 model comparison invariant:** Confirms every workload line returns 3 comparison options including the active recommended pick.
+
+### `tests/intake-validation.test.ts` (5 tests)
+1. **Valid JSON + code-fence stripping:** Confirms valid structured LLM output (even wrapped in ```` ```json ```` fences) parses cleanly with `inferredFields` preserved.
+2. **Malformed JSON fallback:** Confirms broken JSON returns `{ ok: false }` with a clear fallback message pointing users to the manual form.
+3. **Unknown model & provider mismatch rejection:** Confirms hallucinated IDs (`gpt-99-ultra`) and mismatched pairs (`anthropic` + `gpt-6.3-astra`) fail Zod `superRefine`.
+4. **Input length validation:** Confirms descriptions `<10` chars or `>2,000` chars are rejected server-side before hitting Gemini.
+5. **Conservative per-call cost estimation:** Verifies `estimateGeminiCallCostUsd()` produces positive, realistic upper-bound estimates well below the `$5/day` safety cap.
+
+### `tests/csv-import.test.ts` (4 tests — Bonus CSV usage import)
+1. **Generic Burnline CSV parsing:** Parses the downloadable sample CSV template with exact model IDs and task types.
+2. **OpenAI usage export aggregation:** Aggregates multi-row `snapshot_id` / `n_requests` / `n_context_tokens_total` / `n_generated_tokens_total` exports by model and flags mapped legacy IDs as `inferredFields`.
+3. **Anthropic usage export + cache share detection:** Detects Anthropic format, maps legacy Sonnet IDs, and computes `repeatedPrefixShare` from `cache_read_input_tokens`.
+4. **Malformed CSV rejection:** Confirms missing rows or unrecognized columns fail gracefully with actionable error messages.
