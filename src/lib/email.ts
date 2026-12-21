@@ -1,4 +1,5 @@
 import { formatCurrency } from "./format";
+import { escapeHtml, sanitizeHttpUrl } from "./security";
 import type { WorkloadSummary } from "./types";
 
 interface SendReportEmailArgs {
@@ -22,9 +23,16 @@ export async function sendReportEmail({
     return { sent: false, reason: "RESEND_API_KEY not configured" };
   }
 
-  const bookingUrl =
-    process.env.NEXT_PUBLIC_METERLINE_BOOKING_URL ??
-    "https://cal.com/meterline-demo/15min";
+  const safeBookingUrl = escapeHtml(
+    sanitizeHttpUrl(
+      process.env.NEXT_PUBLIC_METERLINE_BOOKING_URL ??
+        "https://cal.com/meterline-demo/15min",
+      "https://cal.com/meterline-demo/15min",
+    ),
+  );
+  const safeReportUrl = escapeHtml(
+    sanitizeHttpUrl(reportUrl, "http://localhost:3000"),
+  );
 
   const subject =
     summary.tier === "low"
@@ -36,7 +44,7 @@ export async function sendReportEmail({
       ? `<p style="margin:20px 0;padding:16px;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:8px;color:#065F46;">
           <strong>High-savings workload detected (${formatCurrency(summary.totalMonthlySavings)}/mo):</strong><br/>
           Meterline can layer committed-use capacity and automated routing on top of your self-serve changes.
-          <a href="${bookingUrl}" style="color:#047857;font-weight:600;">Book a 15-min walkthrough →</a>
+          <a href="${safeBookingUrl}" style="color:#047857;font-weight:600;">Book a 15-min walkthrough →</a>
         </p>`
       : "";
 
@@ -63,7 +71,7 @@ export async function sendReportEmail({
         </tr>
       </table>
       <p style="margin:20px 0;">
-        <a href="${reportUrl}" style="display:inline-block;padding:12px 20px;background:#047857;color:#FFFFFF;text-decoration:none;border-radius:8px;font-weight:600;">
+        <a href="${safeReportUrl}" style="display:inline-block;padding:12px 20px;background:#047857;color:#FFFFFF;text-decoration:none;border-radius:8px;font-weight:600;">
           View &amp; share your report
         </a>
       </p>

@@ -5,17 +5,13 @@ import { insertReport } from "@/lib/db";
 import { sendReportEmail } from "@/lib/email";
 import { checkRateLimit, getClientIp } from "@/lib/guard";
 import { SaveReportRequestSchema } from "@/lib/intake-schema";
+import { readBoundedJson, resolveSafeSiteUrl } from "@/lib/security";
+
+const MAX_BODY_BYTES = 32 * 1024;
+const NO_STORE_HEADERS = { "Cache-Control": "no-store" };
 
 function generateReportId(): string {
   return crypto.randomBytes(6).toString("base64url"); // 8 URL-safe chars
-}
-
-function getSiteUrl(request: Request): string {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
-  if (configured) return configured;
-  const origin = request.headers.get("origin")?.replace(/\/+$/, "");
-  if (origin) return origin;
-  return "http://localhost:3000";
 }
 
 export async function POST(request: Request) {
@@ -39,17 +35,15 @@ export async function POST(request: Request) {
     );
   }
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
+  const bounded = await readBoundedJson(request, MAX_BODY_BYTES);
+  if (!bounded.ok) {
     return NextResponse.json(
-      { error: "Invalid JSON request body." },
-      { status: 400 },
+      { error: bounded.error },
+      { status: bounded.status, headers: NO_STORE_HEADERS },
     );
   }
 
-  const parsed = SaveReportRequestSchema.safeParse(body);
+  const parsed = SaveReportRequestSchema.safeParse(bounded.data);
   if (!parsed.success) {
     return NextResponse.json(
       {
@@ -85,7 +79,7 @@ export async function POST(request: Request) {
     alertOptIn: parsed.data.alertOptIn,
   });
 
-  const shareUrl = `${getSiteUrl(request)}/r/${id}`;
+  const shareUrl = `${resolveSafeSiteUrl(request)}/r/${id}`;
   const emailResult = await sendReportEmail({
     to: parsed.data.email,
     reportUrl: shareUrl,
@@ -103,6 +97,6 @@ export async function POST(request: Request) {
         ? "Report link emailed to you."
         : "Report saved! Email delivery is not configured in this environment yet.",
     },
-    { status: 201 },
+    { status: 201, headers: NO_STORE_HEADERS },
   );
 }

@@ -10,11 +10,11 @@
 **Tomorrow:** Deploy to Vercel with live Neon DB + Gemini key, test real plain-English edge-case inputs against Gemini Flash, and refine UI/accessibility + mobile Lighthouse scores.
 
 ## Day 2 — 2026-12-22
-**Hours worked:** _TBD_
-**Shipped today:** _Fill in honestly at end of Day 2._
-**Learned:** _TBD_
-**Stuck on:** _TBD_
-**Tomorrow:** _TBD_
+**Hours worked:** _Update with your actual hours_
+**Shipped today:** Completed a security hardening pass across API routes and headers (`src/lib/security.ts`): moved `GEMINI_API_KEY` from `?key=` query string to the `x-goog-api-key` header, added strict byte-bounded JSON parsing (`8 KB` on `/api/intake`, `32 KB` on `/api/reports` returning HTTP `413`), added HTML escaping and `http(s):` URL sanitization in Resend email templates, blocked spoofed `Origin` header poisoning in emailed share links, added `Cache-Control: no-store`, `Strict-Transport-Security`, and `Content-Security-Policy` headers (keeping `/embed` frameable only), tightened prompt-injection guardrails in `src/lib/prompts.ts`, audited runtime deps with `npm audit --omit=dev`, and added 5 security unit tests (`tests/security.test.ts`, 25/25 total).
+**Learned:** Running `npm audit --omit=dev` flagged `zod@3` memory exhaustion on huge collections (`GHSA-mrhx-c7xc-m3w5`) and build-time `postcss` inside `next@15`; adding strict byte caps at the API boundary mitigates the Zod risk cleanly without a breaking major upgrade right before launch.
+**Stuck on:** Waiting to configure live Vercel, Neon Postgres, Gemini API, and Resend credentials directly in Vercel Environment Variables, plus schedule the 3 real customer conversations.
+**Tomorrow:** Deploy live on Vercel, run real plain-English prompts against Gemini Flash, capture screenshots, and conduct/log customer interviews.
 
 ## Day 3 — 2026-12-23
 **Hours worked:** _TBD_

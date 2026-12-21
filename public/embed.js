@@ -13,7 +13,16 @@
   var script = document.currentScript;
   if (!script) return;
 
-  var baseUrl = new URL(script.src).origin;
+  var parsedUrl;
+  try {
+    parsedUrl = new URL(script.src);
+  } catch (e) {
+    return;
+  }
+  if (parsedUrl.protocol !== "https:" && parsedUrl.protocol !== "http:") {
+    return;
+  }
+  var baseUrl = parsedUrl.origin;
   var params = new URLSearchParams();
 
   var model = script.getAttribute("data-model");

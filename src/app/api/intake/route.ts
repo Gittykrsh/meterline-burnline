@@ -14,9 +14,12 @@ import {
   GEMINI_INTAKE_RESPONSE_SCHEMA,
   INTAKE_SYSTEM_PROMPT,
 } from "@/lib/prompts";
+import { readBoundedJson } from "@/lib/security";
 
 const MAX_OUTPUT_TOKENS = 1400;
+const MAX_BODY_BYTES = 8 * 1024;
 const TIMEOUT_MS = 12_000;
+const NO_STORE_HEADERS = { "Cache-Control": "no-store" };
 
 function readPositiveNumberEnv(name: string, fallback: number): number {
   const raw = process.env[name];
@@ -73,18 +76,19 @@ export async function POST(request: Request) {
     );
   }
 
-  // Parse and validate input length
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
+  // Parse and validate request body size before invoking Zod / Gemini
+  const bounded = await readBoundedJson(request, MAX_BODY_BYTES);
+  if (!bounded.ok) {
     return NextResponse.json(
-      { error: "Invalid JSON request body.", code: "BAD_REQUEST" },
-      { status: 400 },
+      {
+        error: bounded.error,
+        code: bounded.status === 413 ? "PAYLOAD_TOO_LARGE" : "BAD_REQUEST",
+      },
+      { status: bounded.status, headers: NO_STORE_HEADERS },
     );
   }
 
-  const parsedInput = IntakeRequestSchema.safeParse(body);
+  const parsedInput = IntakeRequestSchema.safeParse(bounded.data);
   if (!parsedInput.success) {
     return NextResponse.json(
       {
@@ -118,12 +122,16 @@ export async function POST(request: Request) {
   }
 
   const model = process.env.GEMINI_MODEL ?? "gemini-2.5-flash";
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  // Pass API key via x-goog-api-key header (never in URL query string)
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 
   try {
     const res = await fetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey,
+      },
       body: JSON.stringify({
         systemInstruction: {
           parts: [{ text: INTAKE_SYSTEM_PROMPT }],
@@ -201,11 +209,14 @@ export async function POST(request: Request) {
       );
     }
 
-    return NextResponse.json({
-      lines: validated.data.lines,
-      assumptionsNote: validated.data.assumptionsNote ?? "",
-      remainingHourlyRequests: rl.remaining,
-    });
+    return NextResponse.json(
+      {
+        lines: validated.data.lines,
+        assumptionsNote: validated.data.assumptionsNote ?? "",
+        remainingHourlyRequests: rl.remaining,
+      },
+      { headers: NO_STORE_HEADERS },
+    );
   } catch (err) {
     await reconcileDailyLlmBudget(estimatedUsd, 0);
     const isTimeout =

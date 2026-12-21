@@ -6,7 +6,7 @@ Run all tests locally or in CI with:
 npm run test
 ```
 
-## Test Inventory (20 automated tests)
+## Test Inventory (25 automated tests)
 
 ### `tests/cost-engine.test.ts` (7 tests)
 1. **Baseline list-price calculation:** Verifies exact monthly spend computation from published per-1M token input/output rates (`gpt-6.3-astra`: 100K reqs × 1,000 in / 500 out = `$2,800.00`).
@@ -35,3 +35,10 @@ npm run test
 2. **Hard daily LLM spend cap:** Confirms `reserveDailyLlmBudget()` rejects calls that would push daily spend past `$5.00`.
 3. **Post-call budget reconciliation:** Confirms unused reserved budget (and failed/timed-out calls) are refunded accurately.
 4. **Public report PII stripping:** Verifies `getPublicReportById()` never exposes `email` or `company` fields from stored reports.
+
+### `tests/security.test.ts` (5 tests — Security hardening)
+1. **HTML escaping:** Ensures special characters are escaped before rendering inside transactional email HTML.
+2. **Safe URL protocol validation:** Blocks `javascript:` and `data:` URLs in email links.
+3. **Spoofed Origin header protection:** Confirms `resolveSafeSiteUrl()` ignores untrusted external `Origin` headers when building emailed share links.
+4. **Bounded JSON body limit:** Verifies oversized requests return HTTP `413` even when `Content-Length` is omitted.
+5. **Header-based Gemini auth:** Asserts `GEMINI_API_KEY` is passed via `x-goog-api-key`, never as a `?key=` URL query parameter.
