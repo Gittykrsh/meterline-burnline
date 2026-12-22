@@ -38,7 +38,7 @@ export function ReportExportButtons({ summary }: ReportExportButtonsProps) {
       <button
         type="button"
         onClick={handleCopyMarkdown}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 transition hover:bg-slate-50"
+        className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-sm hover:border-slate-400 hover:bg-slate-50"
       >
         {copied ? (
           <>
@@ -58,7 +58,7 @@ export function ReportExportButtons({ summary }: ReportExportButtonsProps) {
       <button
         type="button"
         onClick={handleDownloadCsv}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 transition hover:bg-slate-50"
+        className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-sm hover:border-slate-400 hover:bg-slate-50"
       >
         <Download className="h-3.5 w-3.5" aria-hidden="true" />
         Export CSV

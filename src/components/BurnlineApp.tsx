@@ -28,6 +28,9 @@ export function BurnlineApp() {
   const [engineOptions, setEngineOptions] = useState<Required<EngineOptions>>({
     ...DEFAULT_ENGINE_OPTIONS,
   });
+  const [activePresetId, setActivePresetId] = useState<string | null>(
+    SAMPLE_WORKLOADS[0]!.id,
+  );
   const [summary, setSummary] = useState<WorkloadSummary | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
 
@@ -80,83 +83,135 @@ export function BurnlineApp() {
   function loadPreset(presetId: string) {
     const found = SAMPLE_WORKLOADS.find((s) => s.id === presetId);
     if (!found) return;
+    setActivePresetId(presetId);
     setLines(found.lines.map((l) => ({ ...l, inferredFields: [] })));
     setNeedsReview(false);
     setAssumptionsNote("");
-    setSummary(calculateWorkload(found.lines, engineOptions));
+    const nextSummary = calculateWorkload(found.lines, engineOptions);
+    setSummary(nextSummary);
+    requestAnimationFrame(() => {
+      resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+
+  function handleStepClick(stepNum: number) {
+    if (stepNum === 1) {
+      document
+        .getElementById("intake-section")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else if (stepNum === 2) {
+      document
+        .getElementById("manual-form")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else if (stepNum === 3) {
+      if (!summary) {
+        handleCalculate();
+      } else {
+        resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    } else if (stepNum === 4) {
+      if (!summary) {
+        setSummary(calculateWorkload(lines, engineOptions));
+        requestAnimationFrame(() => {
+          document
+            .getElementById("save-report-heading")
+            ?.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      } else {
+        document
+          .getElementById("save-report-heading")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
   }
 
   const activeStep = summary ? 3 : needsReview ? 2 : 1;
 
   return (
     <div className="space-y-8">
-      {/* Visual 4-step orientation strip */}
-      <ol
-        aria-label="Audit progress"
-        className="grid grid-cols-2 gap-2 sm:grid-cols-4"
-      >
-        {[
-          { num: 1, title: "Describe or import", sub: "Plain English, CSV, or manual" },
-          { num: 2, title: "Review & tune", sub: "Verify inferred defaults" },
-          { num: 3, title: "See exact savings", sub: "Zero double-counting" },
-          { num: 4, title: "Save & share", sub: "Optional, PII stripped" },
-        ].map((step) => {
-          const isCurrent = step.num === activeStep;
-          const isDone = step.num < activeStep;
-          return (
-            <li
-              key={step.num}
-              className={`rounded-xl border px-3.5 py-2.5 transition ${
-                isCurrent
-                  ? "border-emerald-700 bg-emerald-50/70 shadow-sm"
-                  : isDone
-                    ? "border-emerald-200 bg-white"
-                    : "border-slate-200/80 bg-white/70"
-              }`}
-            >
-              <div className="flex items-center gap-2">
-                <span
-                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[11px] font-bold ${
-                    isCurrent || isDone
-                      ? "bg-emerald-700 text-white"
-                      : "bg-slate-200 text-slate-700"
+      {/* Clickable 4-step orientation strip */}
+      <nav aria-label="Audit steps">
+        <ol className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          {[
+            { num: 1, title: "Describe or import", sub: "Plain English, CSV, or manual" },
+            { num: 2, title: "Review & tune", sub: "Verify inferred defaults" },
+            { num: 3, title: "See exact savings", sub: "Zero double-counting" },
+            { num: 4, title: "Save & share", sub: "Optional, PII stripped" },
+          ].map((step) => {
+            const isCurrent = step.num === activeStep;
+            const isDone = step.num < activeStep;
+            return (
+              <li key={step.num}>
+                <button
+                  type="button"
+                  onClick={() => handleStepClick(step.num)}
+                  className={`btn-tactile w-full rounded-xl border px-3.5 py-3 text-left ${
+                    isCurrent
+                      ? "border-emerald-700 bg-emerald-50/80 shadow-sm"
+                      : isDone
+                        ? "border-emerald-200 bg-white hover:border-emerald-300 hover:bg-emerald-50/40"
+                        : "border-slate-200/90 bg-white/80 hover:border-slate-300 hover:bg-white"
                   }`}
                 >
-                  {step.num}
-                </span>
-                <span className="truncate text-xs font-semibold text-slate-900">
-                  {step.title}
-                </span>
-              </div>
-              <p className="mt-0.5 pl-7 text-[11px] text-slate-500">
-                {step.sub}
-              </p>
-            </li>
-          );
-        })}
-      </ol>
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[11px] font-bold transition-colors ${
+                        isCurrent || isDone
+                          ? "bg-emerald-700 text-white"
+                          : "bg-slate-200 text-slate-700"
+                      }`}
+                    >
+                      {step.num}
+                    </span>
+                    <span className="truncate text-xs font-semibold text-slate-900">
+                      {step.title}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 pl-7 text-[11px] text-slate-500">
+                    {step.sub}
+                  </p>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
 
       {/* Preset quick-load bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white/80 px-4 py-2.5 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white/90 px-4 py-3 text-xs shadow-sm">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-medium text-slate-600">Try a preset:</span>
-          {SAMPLE_WORKLOADS.map((preset) => (
-            <button
-              key={preset.id}
-              type="button"
-              onClick={() => loadPreset(preset.id)}
-              className="rounded-md bg-slate-100 px-2.5 py-1 font-medium text-slate-800 transition hover:bg-emerald-100 hover:text-emerald-900"
-            >
-              {preset.name}
-            </button>
-          ))}
+          <span className="font-semibold text-slate-600">Try a preset:</span>
+          {SAMPLE_WORKLOADS.map((preset) => {
+            const isSelected = activePresetId === preset.id;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => loadPreset(preset.id)}
+                className={`btn-tactile min-h-[34px] rounded-lg px-3 py-1 font-medium ${
+                  isSelected
+                    ? "bg-emerald-700 text-white shadow-sm hover:bg-emerald-800"
+                    : "border border-slate-200 bg-slate-50 text-slate-800 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-900"
+                }`}
+              >
+                {preset.name}
+              </button>
+            );
+          })}
         </div>
-        <div className="flex items-center gap-3">
-          <CsvImportButton onImported={handleParsed} />
+        <div className="flex items-center gap-2">
+          <CsvImportButton
+            onImported={(imported, note) => {
+              setActivePresetId(null);
+              handleParsed(imported, note);
+            }}
+          />
           <button
             type="button"
             onClick={() => {
+              setActivePresetId(SAMPLE_WORKLOADS[0]!.id);
               setLines(SAMPLE_WORKLOADS[0]!.lines);
+              setEngineOptions({ ...DEFAULT_ENGINE_OPTIONS });
               setNeedsReview(false);
               setAssumptionsNote("");
               setSummary(null);
@@ -166,7 +221,7 @@ export function BurnlineApp() {
                 // Ignore
               }
             }}
-            className="inline-flex items-center gap-1 text-slate-500 hover:text-slate-800"
+            className="btn-tactile inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             Reset
@@ -190,6 +245,7 @@ export function BurnlineApp() {
         assumptionsNote={assumptionsNote}
         needsReview={needsReview}
         onChange={(next) => {
+          setActivePresetId(null);
           setLines(next);
           if (summary) {
             // Keep results live if already calculated
@@ -214,7 +270,7 @@ export function BurnlineApp() {
       {summary && (
         <div
           ref={resultsRef}
-          className="scroll-mt-6 space-y-8 border-t border-slate-200 pt-8"
+          className="animate-fade-up scroll-mt-24 space-y-8 border-t border-slate-200 pt-10"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -222,12 +278,23 @@ export function BurnlineApp() {
                 Your LLM Cost Breakdown
               </h2>
               <p className="text-sm text-slate-600">
-                Free, instant results. No login required.
+                Free, instant results.{" "}
+                <button
+                  type="button"
+                  onClick={() =>
+                    document
+                      .getElementById("manual-form")
+                      ?.scrollIntoView({ behavior: "smooth", block: "start" })
+                  }
+                  className="font-medium text-emerald-700 underline decoration-emerald-300 underline-offset-2 hover:text-emerald-800"
+                >
+                  Edit inputs ↑
+                </button>
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <ReportExportButtons summary={summary} />
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800 ring-1 ring-emerald-200">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800 ring-1 ring-emerald-200">
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 Deterministic
               </span>

@@ -108,7 +108,7 @@ export function WorkloadForm({
     <section
       id="manual-form"
       aria-labelledby="workload-form-heading"
-      className="space-y-4"
+      className="scroll-mt-24 space-y-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -126,7 +126,7 @@ export function WorkloadForm({
           type="button"
           onClick={addLine}
           disabled={lines.length >= 10}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-800 transition hover:bg-slate-50 disabled:opacity-50"
+          className="btn-tactile inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-800 shadow-sm hover:border-slate-400 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           Add workload line
@@ -177,7 +177,7 @@ export function WorkloadForm({
           return (
             <div
               key={line.id}
-              className={`rounded-2xl border bg-white p-5 shadow-sm transition ${
+              className={`rounded-2xl border bg-white p-5 shadow-sm transition hover:shadow-md ${
                 hasInferred
                   ? "border-amber-300 border-l-4 border-l-amber-500"
                   : "border-slate-200 hover:border-slate-300"
@@ -216,7 +216,7 @@ export function WorkloadForm({
                     onClick={() => duplicateLine(index)}
                     disabled={lines.length >= 10}
                     aria-label={`Duplicate workload line ${line.label}`}
-                    className="inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 disabled:opacity-40"
+                    className="btn-tactile inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-40"
                   >
                     <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                     Duplicate
@@ -226,7 +226,7 @@ export function WorkloadForm({
                       type="button"
                       onClick={() => removeLine(index)}
                       aria-label={`Remove workload line ${line.label}`}
-                      className="inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-500 transition hover:bg-rose-50 hover:text-rose-700"
+                      className="btn-tactile inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-500 hover:bg-rose-50 hover:text-rose-700"
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       Remove
@@ -505,7 +505,7 @@ export function WorkloadForm({
         <button
           type="button"
           onClick={onCalculate}
-          className="inline-flex w-full items-center justify-center rounded-xl bg-emerald-700 px-6 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-emerald-800 sm:w-auto"
+          className="btn-tactile inline-flex min-h-[48px] w-full items-center justify-center rounded-xl bg-emerald-700 px-7 py-3 text-base font-semibold text-white shadow-sm hover:bg-emerald-800 hover:shadow-md sm:w-auto"
         >
           Calculate cost breakdown →
         </button>

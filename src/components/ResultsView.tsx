@@ -136,7 +136,7 @@ export function ResultsView({
               </span>
               <div className="h-5 flex-1 overflow-hidden rounded-full bg-slate-100">
                 <div
-                  className="h-full rounded-full bg-teal-600 transition-all duration-300"
+                  className="h-full rounded-full bg-teal-600 transition-all duration-500 ease-out"
                   style={{ width: `${selfServePct}%` }}
                 />
               </div>
@@ -150,7 +150,7 @@ export function ResultsView({
               </span>
               <div className="h-5 flex-1 overflow-hidden rounded-full bg-slate-100">
                 <div
-                  className="h-full rounded-full bg-emerald-700 transition-all duration-300"
+                  className="h-full rounded-full bg-emerald-700 transition-all duration-500 ease-out"
                   style={{ width: `${afterPct}%` }}
                 />
               </div>
@@ -190,7 +190,7 @@ export function ResultsView({
               href={bookingUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400"
+              className="btn-tactile inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-slate-950 shadow-sm hover:bg-emerald-400"
             >
               <Calendar className="h-4 w-4" aria-hidden="true" />
               Book a 15-min review
@@ -236,6 +236,7 @@ export function ResultsView({
       <LeverChart
         currentMonthlyCost={summary.currentMonthlyCost}
         levers={summary.levers}
+        cacheHitRate={summary.appliedOptions?.cacheHitRate}
       />
 
       {/* Explicit waterfall running balance so zero double-counting is auditable */}

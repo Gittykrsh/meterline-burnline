@@ -27,7 +27,7 @@ export function AdvancedAssumptions({
 
   return (
     <details className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 text-sm font-semibold text-slate-900">
+      <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 rounded-lg py-0.5 text-sm font-semibold text-slate-900 transition hover:text-emerald-800">
         <span className="inline-flex items-center gap-2">
           <SlidersHorizontal
             className="h-4 w-4 text-emerald-700"
