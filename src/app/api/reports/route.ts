@@ -5,13 +5,18 @@ import { insertReport } from "@/lib/db";
 import { sendReportEmail } from "@/lib/email";
 import { checkRateLimit, getClientIp, hashIdentifier } from "@/lib/guard";
 import { SaveReportRequestSchema } from "@/lib/intake-schema";
-import { readBoundedJson, resolveSafeSiteUrl } from "@/lib/security";
+import {
+  createDeleteToken,
+  readBoundedJson,
+  resolveSafeSiteUrl,
+} from "@/lib/security";
 
 const MAX_BODY_BYTES = 32 * 1024;
 const NO_STORE_HEADERS = { "Cache-Control": "no-store" };
 
 function generateReportId(): string {
-  return crypto.randomBytes(6).toString("base64url"); // 8 URL-safe chars
+  // 12 random bytes -> 16 URL-safe base64url chars (~96 bits of entropy)
+  return crypto.randomBytes(12).toString("base64url");
 }
 
 export async function POST(request: Request) {
@@ -114,10 +119,17 @@ export async function POST(request: Request) {
     );
   }
 
-  const shareUrl = `${resolveSafeSiteUrl(request)}/r/${id}`;
+  const siteUrl = resolveSafeSiteUrl(request);
+  const shareUrl = `${siteUrl}/r/${id}`;
+  const deleteToken = createDeleteToken(id, parsed.data.email);
+  const deleteUrl = deleteToken
+    ? `${siteUrl}/api/reports/${id}?token=${encodeURIComponent(deleteToken)}`
+    : undefined;
+
   const emailResult = await sendReportEmail({
     to: parsed.data.email,
     reportUrl: shareUrl,
+    deleteUrl,
     summary,
     alertOptIn: parsed.data.alertOptIn,
   });

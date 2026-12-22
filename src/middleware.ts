@@ -2,18 +2,21 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+const JSON_BODY_METHODS = new Set(["POST", "PUT", "PATCH"]);
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (pathname.startsWith("/api/") && MUTATING_METHODS.has(request.method)) {
-    // 1. Require JSON content-type on mutating API calls (blocks form-encoded CSRF)
-    const contentType = request.headers.get("content-type") ?? "";
-    if (!contentType.toLowerCase().includes("application/json")) {
-      return NextResponse.json(
-        { error: "Content-Type must be application/json." },
-        { status: 415, headers: { "Cache-Control": "no-store" } },
-      );
+    // 1. Require JSON content-type on body-carrying API mutations (blocks form-encoded CSRF)
+    if (JSON_BODY_METHODS.has(request.method)) {
+      const contentType = request.headers.get("content-type") ?? "";
+      if (!contentType.toLowerCase().includes("application/json")) {
+        return NextResponse.json(
+          { error: "Content-Type must be application/json." },
+          { status: 415, headers: { "Cache-Control": "no-store" } },
+        );
+      }
     }
 
     // 2. Reject cross-origin browser requests (CSRF defense-in-depth)

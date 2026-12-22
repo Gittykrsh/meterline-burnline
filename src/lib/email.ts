@@ -5,6 +5,7 @@ import type { WorkloadSummary } from "./types";
 interface SendReportEmailArgs {
   to: string;
   reportUrl: string;
+  deleteUrl?: string;
   summary: WorkloadSummary;
   alertOptIn: boolean;
 }
@@ -12,6 +13,7 @@ interface SendReportEmailArgs {
 export async function sendReportEmail({
   to,
   reportUrl,
+  deleteUrl,
   summary,
   alertOptIn,
 }: SendReportEmailArgs): Promise<{ sent: boolean; reason?: string }> {
@@ -33,6 +35,12 @@ export async function sendReportEmail({
   const safeReportUrl = escapeHtml(
     sanitizeHttpUrl(reportUrl, "http://localhost:3000"),
   );
+  const safeDeleteUrl = deleteUrl
+    ? escapeHtml(sanitizeHttpUrl(deleteUrl, ""))
+    : "";
+  const deleteBlock = safeDeleteUrl
+    ? ` Need this removed? Send a DELETE request to <a href="${safeDeleteUrl}" style="color:#64748B;">your signed deletion link</a>.`
+    : "";
 
   const subject =
     summary.tier === "low"
@@ -78,7 +86,7 @@ export async function sendReportEmail({
       ${meterlineBlock}
       ${alertLine}
       <p style="color:#64748B;font-size:12px;margin-top:24px;">
-        Note: Your public share link strips your email and company name. Only models, volumes, and calculated savings are visible.
+        Note: Your public share link strips your email and company name. Only models, volumes, and calculated savings are visible.${deleteBlock}
       </p>
     </div>
   `;

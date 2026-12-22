@@ -5,15 +5,23 @@ import {
   getSql,
 } from "./db";
 
+const SAFE_IP_RE = /^[a-fA-F0-9.:]{3,64}$/;
+
+function sanitizeIp(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const candidate = raw.split(",")[0]?.trim() ?? "";
+  return SAFE_IP_RE.test(candidate) ? candidate : null;
+}
+
 export function getClientIp(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) return first;
-  }
-  const realIp = request.headers.get("x-real-ip")?.trim();
-  if (realIp) return realIp;
-  return "127.0.0.1";
+  // Prefer trusted edge headers set by Vercel / Cloudflare before x-forwarded-for
+  return (
+    sanitizeIp(request.headers.get("x-vercel-forwarded-for")) ??
+    sanitizeIp(request.headers.get("cf-connecting-ip")) ??
+    sanitizeIp(request.headers.get("x-real-ip")) ??
+    sanitizeIp(request.headers.get("x-forwarded-for")) ??
+    "127.0.0.1"
+  );
 }
 
 function getTodayUtc(): string {
@@ -25,7 +33,7 @@ function getTodayUtc(): string {
  * configured, falling back to an in-memory map for local development.
  */
 export async function checkRateLimit(opts: {
-  bucket: "intake" | "intake_burst" | "reports" | "report_email";
+  bucket: "intake" | "intake_burst" | "reports" | "report_email" | "report_read";
   ip: string;
   limit: number;
   windowMs?: number;

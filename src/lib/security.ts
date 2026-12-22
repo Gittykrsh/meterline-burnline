@@ -1,3 +1,5 @@
+import crypto from "crypto";
+
 const HTML_ESCAPES: Record<string, string> = {
   "&": "&amp;",
   "<": "&lt;",
@@ -113,4 +115,34 @@ export async function readBoundedJson(
       error: "Invalid JSON request body.",
     };
   }
+}
+
+/**
+ * Generates a stateless HMAC-SHA256 token authorizing self-serve deletion of a
+ * saved report. Returns null if REPORT_TOKEN_SECRET is unset (no weak fallback).
+ */
+export function createDeleteToken(reportId: string, email: string): string | null {
+  const secret = process.env.REPORT_TOKEN_SECRET?.trim();
+  if (!secret || secret.length < 16) return null;
+  const normalized = email.trim().toLowerCase();
+  return crypto
+    .createHmac("sha256", secret)
+    .update(`delete:${reportId}:${normalized}`)
+    .digest("base64url");
+}
+
+/**
+ * Verifies a report-deletion HMAC token in constant time (prevents timing attacks).
+ */
+export function verifyDeleteToken(
+  reportId: string,
+  email: string,
+  providedToken: string,
+): boolean {
+  const expected = createDeleteToken(reportId, email);
+  if (!expected || !providedToken) return false;
+  const a = Buffer.from(expected, "utf8");
+  const b = Buffer.from(providedToken, "utf8");
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
 }

@@ -79,12 +79,22 @@ export async function ensureSchema(): Promise<void> {
   globalStore.__burnlineSchemaReady = true;
 }
 
+const MAX_MEM_ENTRIES = 10_000;
+
+function setBounded<K, V>(map: Map<K, V>, key: K, value: V) {
+  if (!map.has(key) && map.size >= MAX_MEM_ENTRIES) {
+    const oldest = map.keys().next().value;
+    if (oldest !== undefined) map.delete(oldest);
+  }
+  map.set(key, value);
+}
+
 export async function insertReport(record: StoredReportRecord): Promise<{
   storage: "postgres" | "memory";
 }> {
   const sql = getSql();
   if (!sql) {
-    getMemReports().set(record.id, record);
+    setBounded(getMemReports(), record.id, record);
     return { storage: "memory" };
   }
 
@@ -157,4 +167,41 @@ export async function getPublicReportById(
     workload: row.workload_json,
     summary: row.summary_json,
   };
+}
+
+/**
+ * Internal server-only helper used solely for HMAC verification on report DELETE.
+ * Never exposed directly from any API route.
+ */
+export async function getStoredReportEmailById(
+  id: string,
+): Promise<string | null> {
+  if (!/^[a-zA-Z0-9_-]{6,32}$/.test(id)) return null;
+
+  const sql = getSql();
+  if (!sql) {
+    return getMemReports().get(id)?.email ?? null;
+  }
+
+  await ensureSchema();
+  const rows = await sql`
+    SELECT email FROM reports WHERE id = ${id} LIMIT 1
+  `;
+  const row = rows[0] as { email?: string } | undefined;
+  return row?.email ?? null;
+}
+
+export async function deleteReportById(id: string): Promise<boolean> {
+  if (!/^[a-zA-Z0-9_-]{6,32}$/.test(id)) return false;
+
+  const sql = getSql();
+  if (!sql) {
+    return getMemReports().delete(id);
+  }
+
+  await ensureSchema();
+  const rows = await sql`
+    DELETE FROM reports WHERE id = ${id} RETURNING id
+  `;
+  return rows.length > 0;
 }

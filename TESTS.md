@@ -6,7 +6,7 @@ Run all tests locally or in CI with:
 npm run test
 ```
 
-## Test Inventory (44 automated tests)
+## Test Inventory (48 automated tests)
 
 ### `tests/cost-engine.test.ts` (7 tests)
 1. **Baseline list-price calculation:** Verifies exact monthly spend computation from published per-1M token input/output rates (`gpt-6.3-astra`: 100K reqs × 1,000 in / 500 out = `$2,800.00`).
@@ -36,7 +36,7 @@ npm run test
 3. **Post-call budget reconciliation:** Confirms unused reserved budget (and failed/timed-out calls) are refunded accurately.
 4. **Public report PII stripping:** Verifies `getPublicReportById()` never exposes `email` or `company` fields from stored reports.
 
-### `tests/security.test.ts` (8 tests — Security hardening)
+### `tests/security.test.ts` (12 tests — Security hardening)
 1. **HTML escaping:** Ensures special characters are escaped before rendering inside transactional email HTML.
 2. **Safe URL protocol validation:** Blocks `javascript:` and `data:` URLs in email links.
 3. **Spoofed Origin header protection:** Confirms `resolveSafeSiteUrl()` ignores untrusted external `Origin` headers when building emailed share links.
@@ -45,6 +45,10 @@ npm run test
 6. **Email rate-limit hashing:** Confirms `hashIdentifier()` normalizes case/whitespace into a fixed 8-char hex digest without leaking raw email addresses.
 7. **Middleware CSRF & Content-Type guards:** Asserts `src/middleware.ts` enforces `application/json`, same-origin checks on mutating API calls, and COOP headers.
 8. **Zero-secret health endpoint:** Confirms `/api/health` exposes only boolean config flags.
+9. **HMAC-SHA256 delete tokens:** Confirms signed self-serve deletion tokens require a strong secret (`≥16` chars), verify in constant time, and reject email/ID/signature tampering.
+10. **Trusted edge IP sanitization:** Prefers `x-vercel-forwarded-for` / `cf-connecting-ip` and rejects malformed header strings.
+11. **96-bit report IDs & read rate limiting:** Asserts `randomBytes(12)` ID generation, `GET /api/reports/[id]` rate limiting (`60/min`), and `DELETE` route presence.
+12. **Strict CSP directives:** Verifies `default-src`, `connect-src`, `form-action`, `object-src`, `base-uri`, and `frame-ancestors` in `next.config.ts`.
 
 ### `tests/historical-pricing.test.ts` (3 tests — 2024–2026 historical dataset)
 1. **Complete 3-year coverage:** Verifies every provider (all 6) has published snapshots across `2024`, `2025`, and `2026`.
