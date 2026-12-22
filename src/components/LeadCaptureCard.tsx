@@ -85,8 +85,9 @@ export function LeadCaptureCard({
   if (saved) {
     return (
       <section
+        id="save-report-section"
         aria-live="polite"
-        className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6"
+        className="scroll-mt-24 rounded-2xl border border-emerald-200 bg-emerald-50 p-6"
       >
         <div className="flex items-start gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-white">
@@ -147,8 +148,9 @@ export function LeadCaptureCard({
 
   return (
     <section
+      id="save-report-section"
       aria-labelledby="save-report-heading"
-      className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+      className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
     >
       <div className="mb-4 flex items-start gap-3">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700">

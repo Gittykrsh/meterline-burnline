@@ -25,11 +25,14 @@ export async function sendReportEmail({
     return { sent: false, reason: "RESEND_API_KEY not configured" };
   }
 
+  const rawBooking = process.env.NEXT_PUBLIC_METERLINE_BOOKING_URL?.trim();
+  const fallbackBooking = new URL("/book", sanitizeHttpUrl(reportUrl, "http://localhost:3000")).toString();
   const safeBookingUrl = escapeHtml(
     sanitizeHttpUrl(
-      process.env.NEXT_PUBLIC_METERLINE_BOOKING_URL ??
-        "https://cal.com/meterline-demo/15min",
-      "https://cal.com/meterline-demo/15min",
+      !rawBooking || rawBooking.includes("cal.com/meterline-demo")
+        ? fallbackBooking
+        : rawBooking,
+      fallbackBooking,
     ),
   );
   const safeReportUrl = escapeHtml(

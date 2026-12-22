@@ -24,9 +24,12 @@ export function ResultsView({
   summary,
   isPublicShare = false,
 }: ResultsViewProps) {
+  const rawBookingUrl = process.env.NEXT_PUBLIC_METERLINE_BOOKING_URL?.trim();
   const bookingUrl =
-    process.env.NEXT_PUBLIC_METERLINE_BOOKING_URL ??
-    "https://cal.com/meterline-demo/15min";
+    !rawBookingUrl || rawBookingUrl.includes("cal.com/meterline-demo")
+      ? "/book"
+      : rawBookingUrl;
+  const isExternalBooking = /^https?:\/\//i.test(bookingUrl);
 
   const afterPct =
     summary.currentMonthlyCost > 0
@@ -188,8 +191,8 @@ export function ResultsView({
             </div>
             <a
               href={bookingUrl}
-              target="_blank"
-              rel="noreferrer"
+              target={isExternalBooking ? "_blank" : undefined}
+              rel={isExternalBooking ? "noreferrer" : undefined}
               className="btn-tactile inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-slate-950 shadow-sm hover:bg-emerald-400"
             >
               <Calendar className="h-4 w-4" aria-hidden="true" />

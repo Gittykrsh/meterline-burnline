@@ -99,37 +99,51 @@ export function BurnlineApp() {
       document
         .getElementById("intake-section")
         ?.scrollIntoView({ behavior: "smooth", block: "start" });
-    } else if (stepNum === 2) {
+      return;
+    }
+    if (stepNum === 2) {
       document
         .getElementById("manual-form")
         ?.scrollIntoView({ behavior: "smooth", block: "start" });
-    } else if (stepNum === 3) {
+      return;
+    }
+    if (stepNum === 3) {
       if (!summary) {
-        handleCalculate();
-      } else {
-        resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    } else if (stepNum === 4) {
-      if (!summary) {
+        setNeedsReview(false);
         setSummary(calculateWorkload(lines, engineOptions));
-        requestAnimationFrame(() => {
-          document
-            .getElementById("save-report-heading")
-            ?.scrollIntoView({ behavior: "smooth", block: "start" });
-        });
+        setTimeout(() => {
+          resultsRef.current?.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+          });
+        }, 60);
       } else {
+        resultsRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      }
+      return;
+    }
+    if (stepNum === 4) {
+      const scrollToSave = () => {
         document
-          .getElementById("save-report-heading")
+          .getElementById("save-report-section")
           ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+      if (!summary) {
+        setNeedsReview(false);
+        setSummary(calculateWorkload(lines, engineOptions));
+        setTimeout(scrollToSave, 80);
+      } else {
+        scrollToSave();
       }
     }
   }
 
-  const activeStep = summary ? 3 : needsReview ? 2 : 1;
-
   return (
     <div className="space-y-8">
-      {/* Clickable 4-step orientation strip */}
+      {/* Clickable 4-step orientation strip — highlights cleanly on hover */}
       <nav aria-label="Audit steps">
         <ol className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
           {[
@@ -137,43 +151,27 @@ export function BurnlineApp() {
             { num: 2, title: "Review & tune", sub: "Verify inferred defaults" },
             { num: 3, title: "See exact savings", sub: "Zero double-counting" },
             { num: 4, title: "Save & share", sub: "Optional, PII stripped" },
-          ].map((step) => {
-            const isCurrent = step.num === activeStep;
-            const isDone = step.num < activeStep;
-            return (
-              <li key={step.num}>
-                <button
-                  type="button"
-                  onClick={() => handleStepClick(step.num)}
-                  className={`btn-tactile w-full rounded-xl border px-3.5 py-3 text-left ${
-                    isCurrent
-                      ? "border-emerald-700 bg-emerald-50/80 shadow-sm"
-                      : isDone
-                        ? "border-emerald-200 bg-white hover:border-emerald-300 hover:bg-emerald-50/40"
-                        : "border-slate-200/90 bg-white/80 hover:border-slate-300 hover:bg-white"
-                  }`}
-                >
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[11px] font-bold transition-colors ${
-                        isCurrent || isDone
-                          ? "bg-emerald-700 text-white"
-                          : "bg-slate-200 text-slate-700"
-                      }`}
-                    >
-                      {step.num}
-                    </span>
-                    <span className="truncate text-xs font-semibold text-slate-900">
-                      {step.title}
-                    </span>
-                  </div>
-                  <p className="mt-0.5 pl-7 text-[11px] text-slate-500">
-                    {step.sub}
-                  </p>
-                </button>
-              </li>
-            );
-          })}
+          ].map((step) => (
+            <li key={step.num}>
+              <button
+                type="button"
+                onClick={() => handleStepClick(step.num)}
+                className="btn-tactile group w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-left shadow-sm hover:border-emerald-700 hover:bg-emerald-50/75 hover:shadow-md focus-visible:border-emerald-700 focus-visible:bg-emerald-50/75"
+              >
+                <div className="flex items-center gap-2">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 font-mono text-[11px] font-bold text-slate-700 transition-colors duration-150 group-hover:bg-emerald-700 group-hover:text-white group-focus-visible:bg-emerald-700 group-focus-visible:text-white">
+                    {step.num}
+                  </span>
+                  <span className="truncate text-xs font-semibold text-slate-900 transition-colors duration-150 group-hover:text-emerald-950">
+                    {step.title}
+                  </span>
+                </div>
+                <p className="mt-0.5 pl-7 text-[11px] text-slate-500 transition-colors duration-150 group-hover:text-emerald-900/80">
+                  {step.sub}
+                </p>
+              </button>
+            </li>
+          ))}
         </ol>
       </nav>
 
