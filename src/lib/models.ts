@@ -644,4 +644,24 @@ export const SAMPLE_WORKLOADS = [
       },
     ],
   },
+  {
+    id: "wildchat-empirical",
+    name: "WildChat-1M chat benchmark",
+    description: "Measured mean from 819,860 clean real chats (3.13 GB dataset)",
+    lines: [
+      {
+        id: "line-wildchat-chat",
+        label: "Multi-turn chat (WildChat-1M mean)",
+        provider: "openai" as ProviderId,
+        modelId: "gpt-6.3-astra",
+        requestsPerMonth: 100_000,
+        avgInputTokens: 1_241,
+        avgOutputTokens: 334,
+        taskType: "chat" as TaskType,
+        qualityRequirement: "good_enough" as QualityRequirement,
+        repeatedPrefixShare: 0.83,
+        batchableShare: 0,
+      },
+    ],
+  },
 ];

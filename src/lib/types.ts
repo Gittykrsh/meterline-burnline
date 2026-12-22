@@ -119,6 +119,15 @@ export interface LineCostResult {
   notes: string[];
 }
 
+export interface EngineOptions {
+  /** Prompt cache hit rate (0.5..0.99, default 0.95) */
+  cacheHitRate?: number;
+  /** Use DeepSeek off-peak pricing (50% lower than peak) */
+  deepseekOffPeak?: boolean;
+  /** Scale factor applied to task-specific easy routing shares (0..1.5, default 1.0) */
+  routingMultiplier?: number;
+}
+
 export interface WorkloadSummary {
   lines: LineCostResult[];
   currentMonthlyCost: number;
@@ -136,6 +145,7 @@ export interface WorkloadSummary {
   tier: "high" | "standard" | "low";
   computedAt: string;
   pricingCheckedDate: string;
+  appliedOptions?: Required<EngineOptions>;
 }
 
 export interface PublicReportRecord {

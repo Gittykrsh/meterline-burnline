@@ -478,10 +478,16 @@ export function ResultsView({
             those levers.
           </p>
           <p>
-            <strong>Caching model:</strong> Assumes a conservative 95% hit rate
-            on the repeated prefix share (5% billed at the provider’s cache
-            write rate), and only activates when prefix tokens clear the
-            provider’s minimum threshold.
+            <strong>Caching model:</strong> Uses a{" "}
+            {Math.round((summary.appliedOptions?.cacheHitRate ?? 0.95) * 100)}%
+            hit rate on the repeated prefix share (remainder billed at the
+            provider’s cache write rate), and only activates when prefix tokens
+            clear the provider’s minimum threshold.{" "}
+            {summary.appliedOptions?.deepseekOffPeak
+              ? "DeepSeek off-peak rates (−50%) enabled."
+              : "DeepSeek peak rates modelled conservatively."}{" "}
+            Routing split scale:{" "}
+            {summary.appliedOptions?.routingMultiplier ?? 1}×.
           </p>
           <div className="flex flex-wrap gap-2 pt-1">
             {[

@@ -86,7 +86,10 @@ export async function POST(request: Request) {
   }
 
   // Always recompute cost deterministically on the server — never trust client totals
-  const summary = calculateWorkload(parsed.data.workload);
+  const summary = calculateWorkload(
+    parsed.data.workload,
+    parsed.data.engineOptions,
+  );
   const id = generateReportId();
   const createdAt = new Date().toISOString();
 

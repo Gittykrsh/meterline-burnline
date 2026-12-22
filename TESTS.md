@@ -6,7 +6,7 @@ Run all tests locally or in CI with:
 npm run test
 ```
 
-## Test Inventory (39 automated tests)
+## Test Inventory (44 automated tests)
 
 ### `tests/cost-engine.test.ts` (7 tests)
 1. **Baseline list-price calculation:** Verifies exact monthly spend computation from published per-1M token input/output rates (`gpt-6.3-astra`: 100K reqs × 1,000 in / 500 out = `$2,800.00`).
@@ -62,3 +62,10 @@ npm run test
 1. **Multi-GB provenance & shard coverage:** Confirms `14` Parquet shards (`3.13 GB`), `837,987` conversations, and `1,960,059` API turns.
 2. **Percentile monotonicity & cache-share bounds:** Verifies `p25 ≤ p50 ≤ p75 ≤ p90 ≤ p95 ≤ p99` across input/output/turn distributions and valid repeated-prefix share.
 3. **3.15B-token cost-engine scale test:** Runs `calculateLineCost()` across the full empirical WildChat-1M volume cleanly with zero numerical overflow.
+
+### `tests/advanced-options.test.ts` (5 tests — Advanced assumptions & export safety)
+1. **Cache-hit rate sensitivity:** Confirms caching savings drop monotonically when `cacheHitRate` drops from 95% to 60%.
+2. **DeepSeek off-peak toggle:** Asserts exact 50% baseline cost reduction on DeepSeek models when `deepseekOffPeak` is enabled.
+3. **Routing disable switch:** Verifies `routingMultiplier: 0` cleanly zeroes routing savings and updates rationale.
+4. **CSV export & formula-injection defense:** Verifies `csvEscape()` neutralizes leading `=`, `+`, `-`, `@` (CWE-1236) and exports exact rows.
+5. **Markdown Slack/PR summary:** Confirms exported summary includes table rows, WildChat preset, and custom assumptions.

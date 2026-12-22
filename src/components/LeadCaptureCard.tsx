@@ -2,14 +2,19 @@
 
 import { useState } from "react";
 import { Check, Copy, ExternalLink, Lock, Mail } from "lucide-react";
-import type { WorkloadLine, WorkloadSummary } from "@/lib/types";
+import type { EngineOptions, WorkloadLine, WorkloadSummary } from "@/lib/types";
 
 interface LeadCaptureCardProps {
   workload: WorkloadLine[];
   summary: WorkloadSummary;
+  engineOptions?: EngineOptions;
 }
 
-export function LeadCaptureCard({ workload, summary }: LeadCaptureCardProps) {
+export function LeadCaptureCard({
+  workload,
+  summary,
+  engineOptions,
+}: LeadCaptureCardProps) {
   const isLowSavings = summary.tier === "low";
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
@@ -43,6 +48,7 @@ export function LeadCaptureCard({ workload, summary }: LeadCaptureCardProps) {
           alertOptIn,
           website,
           workload,
+          engineOptions,
         }),
       });
       const data = (await res.json()) as {

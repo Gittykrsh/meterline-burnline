@@ -6,6 +6,7 @@ import {
   getRequiredMinTier,
 } from "./models";
 import type {
+  EngineOptions,
   LineCostResult,
   ModelOptionComparison,
   ModelSpec,
@@ -61,6 +62,49 @@ export const ROUTING_EASY_SHARES: Record<
   },
 };
 
+export const DEFAULT_ENGINE_OPTIONS: Required<EngineOptions> = {
+  cacheHitRate: CACHE_HIT_RATE,
+  deepseekOffPeak: false,
+  routingMultiplier: 1.0,
+};
+
+function normalizeOptions(options?: EngineOptions): Required<EngineOptions> {
+  const rawHit = options?.cacheHitRate ?? CACHE_HIT_RATE;
+  const cacheHitRate = Number.isFinite(rawHit)
+    ? Math.max(0.5, Math.min(0.99, rawHit))
+    : CACHE_HIT_RATE;
+  const rawMult = options?.routingMultiplier ?? 1.0;
+  const routingMultiplier = Number.isFinite(rawMult)
+    ? Math.max(0, Math.min(1.5, rawMult))
+    : 1.0;
+  return {
+    cacheHitRate,
+    deepseekOffPeak: Boolean(options?.deepseekOffPeak),
+    routingMultiplier,
+  };
+}
+
+/**
+ * Applies optional DeepSeek off-peak multiplier (exact 50% off documented peak
+ * rates on DeepSeek's API) without mutating the base catalog object.
+ */
+export function resolveEffectiveModel(
+  model: ModelSpec,
+  deepseekOffPeak: boolean,
+): ModelSpec {
+  if (!deepseekOffPeak || model.provider !== "deepseek") return model;
+  return {
+    ...model,
+    inputPer1M: model.inputPer1M * 0.5,
+    outputPer1M: model.outputPer1M * 0.5,
+    cacheReadPer1M:
+      model.cacheReadPer1M !== null ? model.cacheReadPer1M * 0.5 : null,
+    cacheWritePer1M:
+      model.cacheWritePer1M !== null ? model.cacheWritePer1M * 0.5 : null,
+    pricingCaveat: "Using DeepSeek off-peak rates (50% lower than peak).",
+  };
+}
+
 function clamp01(n: number): number {
   if (!Number.isFinite(n)) return 0;
   return Math.max(0, Math.min(1, n));
@@ -93,6 +137,7 @@ export function computeCachedAndBatchedCost(
   avgOutputTokens: number,
   repeatedPrefixShare: number,
   batchableShare: number,
+  cacheHitRate: number = CACHE_HIT_RATE,
 ): { listCost: number; cachingSavings: number; afterCaching: number; batchSavings: number; afterBatch: number; cacheEligible: boolean } {
   const listCost = computeListMonthlyCost(
     model,
@@ -104,6 +149,7 @@ export function computeCachedAndBatchedCost(
   const prefixShare = clamp01(repeatedPrefixShare);
   const batchShare = clamp01(batchableShare);
   const prefixTokensPerReq = avgInputTokens * prefixShare;
+  const hitRate = Math.max(0.5, Math.min(0.99, cacheHitRate));
 
   // Lever 2: Prompt caching (only if supported and prefix clears min threshold)
   const cacheEligible =
@@ -120,10 +166,10 @@ export function computeCachedAndBatchedCost(
     model.cacheWritePer1M !== null
   ) {
     const cachedM = (requestsPerMonth * prefixTokensPerReq) / 1_000_000;
-    const coldShare = 1 - CACHE_HIT_RATE;
+    const coldShare = 1 - hitRate;
     const uncachedCost = cachedM * model.inputPer1M;
     const cachedCost =
-      cachedM * CACHE_HIT_RATE * model.cacheReadPer1M +
+      cachedM * hitRate * model.cacheReadPer1M +
       cachedM * coldShare * model.cacheWritePer1M;
     cachingSavings = Math.max(0, uncachedCost - cachedCost);
   }
@@ -165,11 +211,19 @@ export function computeCachedAndBatchedCost(
  *                         small model for the task-specific easy traffic share.
  *  5. Committed (20%)  -> Meterline flat 20% off remaining post-routing spend.
  */
-export function calculateLineCost(line: WorkloadLine): LineCostResult {
-  const currentModel = getModelById(line.modelId);
-  if (!currentModel) {
+export function calculateLineCost(
+  line: WorkloadLine,
+  options?: EngineOptions,
+): LineCostResult {
+  const opts = normalizeOptions(options);
+  const baseCurrentModel = getModelById(line.modelId);
+  if (!baseCurrentModel) {
     throw new Error(`Unknown model ID: ${line.modelId}`);
   }
+  const currentModel = resolveEffectiveModel(
+    baseCurrentModel,
+    opts.deepseekOffPeak,
+  );
 
   const requests = Math.max(0, line.requestsPerMonth);
   const avgIn = Math.max(0, line.avgInputTokens);
@@ -186,7 +240,8 @@ export function calculateLineCost(line: WorkloadLine): LineCostResult {
   );
 
   // Rank all models by list-price cost for this workload shape
-  const rankedAll = MODELS.map((model) => {
+  const rankedAll = MODELS.map((rawModel) => {
+    const model = resolveEffectiveModel(rawModel, opts.deepseekOffPeak);
     const cost = computeListMonthlyCost(model, requests, avgIn, avgOut);
     const tier = model.tierByTask[line.taskType];
     return { model, cost, tier, meets: tier >= minTier };
@@ -211,6 +266,7 @@ export function calculateLineCost(line: WorkloadLine): LineCostResult {
     avgOut,
     prefixShare,
     batchShare,
+    opts.cacheHitRate,
   );
 
   const cachingSavings = activeBreakdown.cachingSavings;
@@ -230,6 +286,9 @@ export function calculateLineCost(line: WorkloadLine): LineCostResult {
     routingEasyShare = 0;
     routingReason =
       "Skipped to honour your 'must stay frontier' quality constraint.";
+  } else if (opts.routingMultiplier === 0) {
+    routingEasyShare = 0;
+    routingReason = "Disabled in Advanced assumptions (0× routing share).";
   } else if (cheapestSmall && cheapestSmall.id !== recommendedModel.id) {
     const smallBreakdown = computeCachedAndBatchedCost(
       cheapestSmall,
@@ -238,11 +297,12 @@ export function calculateLineCost(line: WorkloadLine): LineCostResult {
       avgOut,
       prefixShare,
       batchShare,
+      opts.cacheHitRate,
     );
     if (smallBreakdown.afterBatch < afterBatchCost - 1e-6) {
       const rule = ROUTING_EASY_SHARES[line.taskType];
       routingTargetModel = cheapestSmall;
-      routingEasyShare = rule.share;
+      routingEasyShare = Math.min(0.9, rule.share * opts.routingMultiplier);
       routingSavings =
         (afterBatchCost - smallBreakdown.afterBatch) * routingEasyShare;
       routingReason = `Routes ${Math.round(routingEasyShare * 100)}% of traffic to ${cheapestSmall.name}. ${rule.rationale}`;
@@ -368,8 +428,12 @@ export function calculateLineCost(line: WorkloadLine): LineCostResult {
   };
 }
 
-export function calculateWorkload(lines: WorkloadLine[]): WorkloadSummary {
-  const results = lines.map(calculateLineCost);
+export function calculateWorkload(
+  lines: WorkloadLine[],
+  options?: EngineOptions,
+): WorkloadSummary {
+  const opts = normalizeOptions(options);
+  const results = lines.map((line) => calculateLineCost(line, opts));
 
   const sum = (fn: (r: LineCostResult) => number) =>
     results.reduce((acc, r) => acc + fn(r), 0);
@@ -424,5 +488,6 @@ export function calculateWorkload(lines: WorkloadLine[]): WorkloadSummary {
     tier,
     computedAt: new Date().toISOString(),
     pricingCheckedDate: PRICING_CHECKED_DATE,
+    appliedOptions: opts,
   };
 }

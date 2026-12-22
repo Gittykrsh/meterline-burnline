@@ -2,12 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import { RotateCcw, ShieldCheck } from "lucide-react";
-import { calculateWorkload } from "@/lib/cost-engine";
+import {
+  DEFAULT_ENGINE_OPTIONS,
+  calculateWorkload,
+} from "@/lib/cost-engine";
 import { SAMPLE_WORKLOADS } from "@/lib/models";
-import type { WorkloadLine, WorkloadSummary } from "@/lib/types";
+import type { EngineOptions, WorkloadLine, WorkloadSummary } from "@/lib/types";
+import { AdvancedAssumptions } from "./AdvancedAssumptions";
 import { CsvImportButton } from "./CsvImportButton";
 import { IntakePanel } from "./IntakePanel";
 import { LeadCaptureCard } from "./LeadCaptureCard";
+import { ReportExportButtons } from "./ReportExportButtons";
 import { ResultsView } from "./ResultsView";
 import { WorkloadForm } from "./WorkloadForm";
 
@@ -20,6 +25,9 @@ export function BurnlineApp() {
   const [hydrated, setHydrated] = useState(false);
   const [assumptionsNote, setAssumptionsNote] = useState("");
   const [needsReview, setNeedsReview] = useState(false);
+  const [engineOptions, setEngineOptions] = useState<Required<EngineOptions>>({
+    ...DEFAULT_ENGINE_OPTIONS,
+  });
   const [summary, setSummary] = useState<WorkloadSummary | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
 
@@ -51,7 +59,7 @@ export function BurnlineApp() {
 
   function handleCalculate() {
     setNeedsReview(false);
-    const nextSummary = calculateWorkload(lines);
+    const nextSummary = calculateWorkload(lines, engineOptions);
     setSummary(nextSummary);
     requestAnimationFrame(() => {
       resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -75,7 +83,7 @@ export function BurnlineApp() {
     setLines(found.lines.map((l) => ({ ...l, inferredFields: [] })));
     setNeedsReview(false);
     setAssumptionsNote("");
-    setSummary(calculateWorkload(found.lines));
+    setSummary(calculateWorkload(found.lines, engineOptions));
   }
 
   const activeStep = summary ? 3 : needsReview ? 2 : 1;
@@ -185,10 +193,21 @@ export function BurnlineApp() {
           setLines(next);
           if (summary) {
             // Keep results live if already calculated
-            setSummary(calculateWorkload(next));
+            setSummary(calculateWorkload(next, engineOptions));
           }
         }}
         onCalculate={handleCalculate}
+      />
+
+      {/* Optional Advanced Assumptions (live recompute) */}
+      <AdvancedAssumptions
+        options={engineOptions}
+        onChange={(nextOpts) => {
+          setEngineOptions(nextOpts);
+          if (summary) {
+            setSummary(calculateWorkload(lines, nextOpts));
+          }
+        }}
       />
 
       {/* Step 3: Instant Results (no login required) + Email Capture AFTER results */}
@@ -197,7 +216,7 @@ export function BurnlineApp() {
           ref={resultsRef}
           className="scroll-mt-6 space-y-8 border-t border-slate-200 pt-8"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-2xl font-bold tracking-tight text-slate-900">
                 Your LLM Cost Breakdown
@@ -206,16 +225,23 @@ export function BurnlineApp() {
                 Free, instant results. No login required.
               </p>
             </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800 ring-1 ring-emerald-200">
-              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              Deterministic calculation
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <ReportExportButtons summary={summary} />
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800 ring-1 ring-emerald-200">
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                Deterministic
+              </span>
+            </div>
           </div>
 
           <ResultsView summary={summary} />
 
           {/* Lead capture strictly AFTER user sees their results */}
-          <LeadCaptureCard workload={lines} summary={summary} />
+          <LeadCaptureCard
+            workload={lines}
+            summary={summary}
+            engineOptions={engineOptions}
+          />
         </div>
       )}
     </div>

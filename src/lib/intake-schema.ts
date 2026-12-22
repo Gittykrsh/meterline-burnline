@@ -72,6 +72,14 @@ export const IntakeResponseSchema = z.object({
   assumptionsNote: z.string().max(400).optional(),
 });
 
+export const EngineOptionsSchema = z
+  .object({
+    cacheHitRate: z.number().finite().min(0.5).max(0.99).optional(),
+    deepseekOffPeak: z.boolean().optional(),
+    routingMultiplier: z.number().finite().min(0).max(1.5).optional(),
+  })
+  .optional();
+
 export const SaveReportRequestSchema = z.object({
   email: z.string().trim().email("Please enter a valid email address.").max(254),
   company: z.string().trim().max(120).optional().or(z.literal("")),
@@ -83,6 +91,7 @@ export const SaveReportRequestSchema = z.object({
   /** Honeypot field — real users leave this empty */
   website: z.string().max(200).optional().or(z.literal("")),
   workload: z.array(WorkloadLineSchema).min(1).max(10),
+  engineOptions: EngineOptionsSchema,
 });
 
 export type ValidatedIntakeResponse = z.infer<typeof IntakeResponseSchema>;
