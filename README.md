@@ -7,10 +7,12 @@ Burnline helps engineers and founders stop overpaying for LLM API calls. Describ
 
 ## Screenshots
 
-_Add 3+ screenshots before submission:_
-1. Plain-English intake + review form highlighting inferred fields (`docs/screenshots/01-intake.png`)
-2. Results breakdown with headline savings and lever contribution chart (`docs/screenshots/02-results.png`)
-3. Public shareable report page `/r/[id]` with stripped PII (`docs/screenshots/03-share.png`)
+1. **Home, plain-English AI intake & interactive calculator (`/`):**
+   ![Burnline home page and calculator](docs/screenshots/01-home.png)
+2. **19-model rate card, 3.13 GB WildChat-1M benchmark & 2024–2026 history (`/models`):**
+   ![Burnline model rate card and benchmarks](docs/screenshots/02-models.png)
+3. **15-minute workload review scheduler (`/book`):**
+   ![Burnline review scheduler](docs/screenshots/03-book.png)
 
 ## Features
 
@@ -21,7 +23,8 @@ _Add 3+ screenshots before submission:_
 - **Lead capture & abuse protection:** Email asked strictly *after* results. Per-IP rate limiting, 2,000-char max input, and a hard `$5.00/day` LLM spend cap.
 - **Shareable public URLs (`/r/[id]`):** Strips email and company name at the database query layer, includes one-click Copy / X / LinkedIn share buttons, and generates dynamic Open Graph images for both `/` and `/r/[id]`.
 - **Bonus — CSV Usage Import:** Client-side upload for OpenAI, Anthropic, or generic Burnline CSV exports (with a downloadable sample template), aggregating rows by model and flagging inferred fields for review before calculating.
-- **Bonus — Model Explorer (`/models`) & Embeddable Widget (`/embed` + `public/embed.js`):** Interactive filterable/sortable 19-model rate card with official source links, plus a drop-in `<script>` tag bloggers can embed in posts.
+- **Bonus — Model Explorer (`/models`) & Embeddable Widget (`/embed` + `public/embed.js`):** Interactive filterable/sortable 19-model rate card with official source links, 2024–2026 historical pricing, LiteLLM/OpenRouter cross-checks, the cleaned 3.13 GB WildChat-1M benchmark, plus a drop-in `<script>` tag bloggers can embed in posts.
+- **Persistent 15-min review scheduler (`/book`):** Saves review requests (`POST /api/book`) to Neon Postgres (`review_requests`), links shared reports via `?report=<id>`, enforces rate limits + honeypot, and sends HTML-escaped confirmation emails via Resend.
 
 ## Quick Start
 
@@ -29,7 +32,7 @@ _Add 3+ screenshots before submission:_
 
 ```bash
 npm install
-cp .env.example .env.local
+cp .env.example .env
 npm run dev
 ```
 
@@ -63,9 +66,10 @@ npm run build
 | `INTAKE_RATE_LIMIT_PER_HOUR` | Optional | `10` | Per-IP hourly rate limit on `/api/intake` |
 | `DATABASE_URL` | Prod | — | Neon Postgres connection string |
 | `RESEND_API_KEY` | Optional | — | Transactional email API key (Resend) |
-| `RESEND_FROM_EMAIL` | Optional | `Burnline <reports@example.com>` | Verified sender address in Resend |
+| `RESEND_FROM_EMAIL` | Optional | `Burnline <onboarding@resend.dev>` | Verified sender address in Resend |
+| `REPORT_TOKEN_SECRET` | Prod | — | 32-byte secret for HMAC-signed delete links |
 | `REPORT_RATE_LIMIT_PER_HOUR` | Optional | `10` | Per-IP hourly rate limit on `/api/reports` |
-| `NEXT_PUBLIC_METERLINE_BOOKING_URL` | Optional | `https://cal.com/meterline-demo/15min` | Booking link shown when savings `>$1,000/mo` |
+| `NEXT_PUBLIC_METERLINE_BOOKING_URL` | Optional | `/book` | Booking link shown when savings `>$1,000/mo` |
 
 ## Decisions (5 Trade-offs)
 

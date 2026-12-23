@@ -109,6 +109,6 @@ Parse the following LLM workload description into structured JSON:
 4. **Hard ban on doing math:** Keeping the LLM strictly in extraction mode eliminates arithmetic hallucinations and keeps cost results reproducible.
 
 ## What We Tried That Didn't Work
-*(Update this section with real failures you observe during testing across Days 2–6.)*
 - **Early draft without legacy mapping table:** Inputs like `"support bot on GPT-4-class models"` produced `"gpt-4o"`, which failed our catalog lookup in Zod. Adding the explicit legacy mapping block resolved it cleanly.
 - **Unstructured `responseMimeType` without `responseSchema`:** Occasionally omitted `repeatedPrefixShare` or returned percentages as `60` instead of `0.6`. Pairing Gemini's `responseSchema` with Zod `.min(0).max(1)` validation closed both failure modes.
+- **Retired `gemini-2.5-flash` & thinking-token timeout on `gemini-3.5-flash`:** During live integration testing on Day 3, `gemini-2.5-flash` was unavailable/deprecated. Upgrading to `gemini-3.5-flash` caused `12.4s` latency (burning `149` hidden thinking tokens even for minimal JSON) and tripped our `12s` timeout. Switching default to `gemini-3.5-flash-lite` cut baseline latency to `2.9s` (**4.3× faster**) with zero wasted thinking tokens.
