@@ -104,7 +104,7 @@ export default function ModelsPage() {
             render a live, interactive mini cost estimator pre-filled with your
             example workload:
           </p>
-          <pre className="overflow-x-auto rounded-xl bg-slate-900 p-4 font-mono text-xs text-emerald-300">
+          <pre className="overflow-x-auto rounded-xl bg-slate-900 p-4 font-mono text-[11px] leading-relaxed text-emerald-300">
             <code>{embedSnippet}</code>
           </pre>
           <div className="mt-3 flex flex-wrap items-center gap-4 text-xs">

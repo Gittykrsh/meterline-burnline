@@ -62,11 +62,11 @@ export function ModelsExplorer() {
     <div className="space-y-6">
       {/* Controls */}
       <div className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => setProvider("all")}
-            className={`btn-tactile rounded-lg px-3.5 py-1.5 text-xs font-medium ${
+            className={`btn-tactile whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium ${
               provider === "all"
                 ? "bg-slate-900 text-white shadow-sm"
                 : "bg-slate-100 text-slate-700 hover:bg-slate-200"
@@ -79,7 +79,7 @@ export function ModelsExplorer() {
               key={p}
               type="button"
               onClick={() => setProvider(p)}
-              className={`btn-tactile rounded-lg px-3.5 py-1.5 text-xs font-medium ${
+              className={`btn-tactile whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium ${
                 provider === p
                   ? "bg-slate-900 text-white shadow-sm"
                   : "bg-slate-100 text-slate-700 hover:bg-slate-200"
@@ -90,10 +90,10 @@ export function ModelsExplorer() {
           ))}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <label
             htmlFor="explorer-task"
-            className="text-xs font-medium text-slate-600"
+            className="whitespace-nowrap text-xs font-medium text-slate-600"
           >
             Tier for task:
           </label>
@@ -208,7 +208,7 @@ export function ModelsExplorer() {
                   </td>
                   <td className="px-4 py-3 text-center">
                     <span
-                      className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${tierColor}`}
+                      className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${tierColor}`}
                     >
                       T{tier} · {TIER_LABELS[tier]}
                     </span>

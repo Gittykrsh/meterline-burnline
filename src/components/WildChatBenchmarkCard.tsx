@@ -172,7 +172,7 @@ export function WildChatBenchmarkCard() {
                 }}
               />
             </div>
-            <span className="w-28 shrink-0 text-right font-mono text-slate-900 tabular-nums">
+            <span className="w-36 shrink-0 whitespace-nowrap text-right font-mono text-slate-900 tabular-nums">
               {Math.round(row.valIn).toLocaleString("en-US")} in /{" "}
               {Math.round(row.valOut)} out
             </span>

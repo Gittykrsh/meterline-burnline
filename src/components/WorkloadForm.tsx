@@ -355,8 +355,8 @@ export function WorkloadForm({
                   <input
                     id={`req-${line.id}`}
                     type="number"
-                    min={1}
-                    step={100}
+                    min={0}
+                    step={1}
                     value={line.requestsPerMonth}
                     onChange={(e) =>
                       updateLine(index, {
@@ -379,8 +379,8 @@ export function WorkloadForm({
                   <input
                     id={`in-${line.id}`}
                     type="number"
-                    min={1}
-                    step={50}
+                    min={0}
+                    step={1}
                     value={line.avgInputTokens}
                     onChange={(e) =>
                       updateLine(index, {
@@ -403,8 +403,8 @@ export function WorkloadForm({
                   <input
                     id={`out-${line.id}`}
                     type="number"
-                    min={1}
-                    step={25}
+                    min={0}
+                    step={1}
                     value={line.avgOutputTokens}
                     onChange={(e) =>
                       updateLine(index, {

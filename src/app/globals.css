@@ -34,19 +34,6 @@
   }
 }
 
-/* Native cross-document View Transitions (progressive enhancement) */
-@view-transition {
-  navigation: auto;
-}
-
-::view-transition-old(root) {
-  animation: pageExit 180ms cubic-bezier(0.4, 0, 1, 1) both;
-}
-
-::view-transition-new(root) {
-  animation: pageEnter 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
@@ -117,17 +104,6 @@ input[type="range"]::-moz-range-thumb {
   }
 }
 
-@keyframes pageExit {
-  from {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-}
-
 @keyframes fadeUp {
   from {
     opacity: 0;
@@ -193,8 +169,6 @@ details[open]::details-content {
   html {
     scroll-behavior: auto;
   }
-  ::view-transition-old(root),
-  ::view-transition-new(root),
   .page-transition,
   .animate-fade-up {
     animation: none !important;

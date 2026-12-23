@@ -364,7 +364,7 @@ export function ResultsView({
                       {step.label}
                     </p>
                     <p className="mt-0.5 font-mono text-sm font-semibold text-slate-900 tabular-nums">
-                      -{formatCurrency(step.value)}
+                      {step.value > 0 ? `-${formatCurrency(step.value)}` : "$0"}
                     </p>
                   </div>
                 ))}
@@ -418,7 +418,7 @@ export function ResultsView({
                           </a>
                         </td>
                         <td className="px-4 py-3">
-                          <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-800">
+                          <span className="whitespace-nowrap rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-800">
                             {opt.qualityLabel}
                           </span>
                         </td>

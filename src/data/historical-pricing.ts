@@ -507,7 +507,7 @@ export const HISTORICAL_PRICING_2024_2026: HistoricalPricePoint[] = [
     inputPer1M: 0.55,
     outputPer1M: 2.19,
     sourceUrl: "https://api-docs.deepseek.com/quick_start/pricing",
-    note: "Open-weights reasoning flagship (`deepseek-reasoner`).",
+    note: "Open-weights reasoning flagship (deepseek-reasoner).",
   }),
   entry({
     year: 2025,
