@@ -75,6 +75,12 @@ export default function HomePage() {
             >
               Models
             </Link>
+            <Link
+              href="/book"
+              className="btn-tactile hidden rounded-lg px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-100 hover:text-emerald-700 sm:inline-block"
+            >
+              Book review
+            </Link>
             <a
               href="#faq"
               className="btn-tactile rounded-lg px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-100 hover:text-emerald-700"

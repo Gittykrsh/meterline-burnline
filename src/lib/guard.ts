@@ -33,7 +33,14 @@ function getTodayUtc(): string {
  * configured, falling back to an in-memory map for local development.
  */
 export async function checkRateLimit(opts: {
-  bucket: "intake" | "intake_burst" | "reports" | "report_email" | "report_read";
+  bucket:
+    | "intake"
+    | "intake_burst"
+    | "reports"
+    | "report_email"
+    | "report_read"
+    | "book"
+    | "book_email";
   ip: string;
   limit: number;
   windowMs?: number;

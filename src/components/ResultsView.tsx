@@ -18,17 +18,23 @@ import { LeverChart } from "./LeverChart";
 interface ResultsViewProps {
   summary: WorkloadSummary;
   isPublicShare?: boolean;
+  reportId?: string;
 }
 
 export function ResultsView({
   summary,
   isPublicShare = false,
+  reportId,
 }: ResultsViewProps) {
   const rawBookingUrl = process.env.NEXT_PUBLIC_METERLINE_BOOKING_URL?.trim();
-  const bookingUrl =
+  const baseBookingUrl =
     !rawBookingUrl || rawBookingUrl.includes("cal.com/meterline-demo")
       ? "/book"
       : rawBookingUrl;
+  const bookingUrl =
+    baseBookingUrl === "/book" && reportId
+      ? `/book?report=${encodeURIComponent(reportId)}`
+      : baseBookingUrl;
   const isExternalBooking = /^https?:\/\//i.test(bookingUrl);
 
   const afterPct =

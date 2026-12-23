@@ -9,7 +9,15 @@ export const metadata: Metadata = {
     "Schedule a 15-minute walkthrough of your Burnline report with Meterline to capture committed-use capacity savings.",
 };
 
-export default function BookPage() {
+interface BookPageProps {
+  searchParams: Promise<{ report?: string }>;
+}
+
+export default async function BookPage({ searchParams }: BookPageProps) {
+  const { report } = await searchParams;
+  const safeReportId =
+    report && /^[a-zA-Z0-9_-]{6,32}$/.test(report) ? report : undefined;
+
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-canvas/85 backdrop-blur-md">
@@ -53,7 +61,7 @@ export default function BookPage() {
           </p>
         </div>
 
-        <BookDemoClient />
+        <BookDemoClient reportId={safeReportId} />
       </main>
     </div>
   );

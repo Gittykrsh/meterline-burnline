@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Calendar, CheckCircle2, Clock } from "lucide-react";
+import { ArrowLeft, Calendar, CheckCircle2, Clock, Loader2 } from "lucide-react";
 
 const SLOTS = [
   { id: "thu-1100", day: "Thu", date: "Next available", time: "11:00 AM IST" },
@@ -13,35 +13,99 @@ const SLOTS = [
   { id: "mon-1830", day: "Mon", date: "Next week", time: "6:30 PM IST" },
 ];
 
-export function BookDemoClient() {
+interface BookDemoClientProps {
+  reportId?: string;
+}
+
+export function BookDemoClient({ reportId }: BookDemoClientProps) {
   const [selectedSlot, setSelectedSlot] = useState(SLOTS[0]!.id);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [spend, setSpend] = useState("$2,000 – $10,000/mo");
   const [notes, setNotes] = useState("");
-  const [submitted, setSubmitted] = useState(false);
+  const [website, setWebsite] = useState(""); // honeypot
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [confirmation, setConfirmation] = useState<{
+    id: string;
+    slot: string;
+    emailNote: string;
+  } | null>(null);
 
   const slot = SLOTS.find((s) => s.id === selectedSlot) ?? SLOTS[0]!;
+  const slotLabel = `${slot.day} · ${slot.time}`;
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!email.trim()) return;
-    setSubmitted(true);
+
+    setError(null);
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/book", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          slot: slotLabel,
+          name: name.trim(),
+          email: email.trim(),
+          spendBand: spend,
+          notes: notes.trim(),
+          reportId: reportId ?? "",
+          website,
+        }),
+      });
+      const data = (await res.json()) as {
+        id?: string;
+        slot?: string;
+        emailNote?: string;
+        error?: string;
+      };
+      if (!res.ok || !data.id) {
+        setError(data.error ?? "Could not save your booking request. Please try again.");
+        return;
+      }
+      setConfirmation({
+        id: data.id,
+        slot: data.slot ?? slotLabel,
+        emailNote: data.emailNote ?? "Request saved.",
+      });
+    } catch {
+      setError("Network error while submitting your request. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
-  if (submitted) {
+  if (confirmation) {
     return (
       <div className="animate-fade-up rounded-2xl border border-emerald-200 bg-emerald-50 p-8 text-center shadow-sm">
         <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-700 text-white">
           <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
         </div>
         <h2 className="text-2xl font-bold text-emerald-950">
-          Demo slot requested
+          Review request saved
         </h2>
         <p className="mx-auto mt-2 max-w-md text-sm text-emerald-900">
-          Held <strong>{slot.day} · {slot.time}</strong> for{" "}
-          <strong>{email}</strong> ({spend}). No real calendar invite is sent
-          because Meterline is a fictional company created for this assignment.
+          Held <strong>{confirmation.slot}</strong> for <strong>{email}</strong>{" "}
+          ({spend}) — Ref{" "}
+          <span className="font-mono font-semibold">#{confirmation.id}</span>.{" "}
+          {confirmation.emailNote}
+        </p>
+        {reportId && (
+          <p className="mt-2 text-xs text-emerald-800">
+            Linked report:{" "}
+            <Link
+              href={`/r/${reportId}`}
+              className="font-mono font-semibold underline"
+            >
+              /r/{reportId}
+            </Link>
+          </p>
+        )}
+        <p className="mx-auto mt-3 max-w-md text-xs text-emerald-800/80">
+          Note: Meterline is a fictional company created for this assignment, so
+          no live sales call or billing charge will occur.
         </p>
         <Link
           href="/"
@@ -59,6 +123,18 @@ export function BookDemoClient() {
       onSubmit={handleSubmit}
       className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
     >
+      {reportId && (
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-2.5 text-xs text-emerald-900">
+          Attached Burnline report:{" "}
+          <Link
+            href={`/r/${reportId}`}
+            className="font-mono font-semibold underline"
+          >
+            /r/{reportId}
+          </Link>
+        </div>
+      )}
+
       <div>
         <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-900">
           <Calendar className="h-4 w-4 text-emerald-700" aria-hidden="true" />
@@ -102,6 +178,7 @@ export function BookDemoClient() {
           <input
             id="book-name"
             type="text"
+            maxLength={120}
             placeholder="Alex Rivera"
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -119,6 +196,7 @@ export function BookDemoClient() {
             id="book-email"
             type="email"
             required
+            maxLength={254}
             placeholder="you@company.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -155,6 +233,7 @@ export function BookDemoClient() {
           <textarea
             id="book-notes"
             rows={3}
+            maxLength={1000}
             placeholder="e.g., High prompt caching misses on our support bot, evaluating committed capacity."
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
@@ -163,16 +242,45 @@ export function BookDemoClient() {
         </div>
       </div>
 
+      <div className="hidden" aria-hidden="true">
+        <label htmlFor="book-website">Leave blank</label>
+        <input
+          id="book-website"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={website}
+          onChange={(e) => setWebsite(e.target.value)}
+        />
+      </div>
+
+      {error && (
+        <p
+          role="alert"
+          className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2 text-sm text-rose-800"
+        >
+          {error}
+        </p>
+      )}
+
       <div className="flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs text-slate-500">
-          Demo scheduler — Meterline is a fictional company built for this
-          assignment (no external booking charge or data sent).
+          Saved securely to Postgres with rate limiting. Meterline is fictional
+          for this assignment.
         </p>
         <button
           type="submit"
-          className="btn-tactile inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-xl bg-emerald-700 px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-800"
+          disabled={submitting}
+          className="btn-tactile inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          Confirm {slot.day} · {slot.time}
+          {submitting ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              Saving...
+            </>
+          ) : (
+            `Confirm ${slotLabel}`
+          )}
         </button>
       </div>
     </form>

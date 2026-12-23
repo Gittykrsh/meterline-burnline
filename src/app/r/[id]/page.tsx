@@ -122,7 +122,7 @@ export default async function SharedReportPage({ params }: PageProps) {
           </div>
         </div>
 
-        <ResultsView summary={report.summary} isPublicShare />
+        <ResultsView summary={report.summary} isPublicShare reportId={report.id} />
 
         {/* Growth loop CTA */}
         <section className="mt-12 rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">

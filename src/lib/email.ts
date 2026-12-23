@@ -122,3 +122,82 @@ export async function sendReportEmail({
     };
   }
 }
+
+interface SendBookingEmailArgs {
+  to: string;
+  bookingId: string;
+  slot: string;
+  spendBand?: string;
+  reportUrl?: string;
+}
+
+export async function sendBookingConfirmationEmail({
+  to,
+  bookingId,
+  slot,
+  spendBand,
+  reportUrl,
+}: SendBookingEmailArgs): Promise<{ sent: boolean; reason?: string }> {
+  const apiKey = process.env.RESEND_API_KEY;
+  const from =
+    process.env.RESEND_FROM_EMAIL ?? "Burnline <onboarding@resend.dev>";
+
+  if (!apiKey) {
+    return { sent: false, reason: "RESEND_API_KEY not configured" };
+  }
+
+  const safeSlot = escapeHtml(slot);
+  const safeId = escapeHtml(bookingId);
+  const safeSpend = spendBand ? escapeHtml(spendBand) : "Not specified";
+  const safeReport = reportUrl
+    ? escapeHtml(sanitizeHttpUrl(reportUrl, "http://localhost:3000"))
+    : "";
+
+  const html = `
+    <div style="font-family:system-ui,-apple-system,sans-serif;max-width:560px;margin:0 auto;color:#0F172A;line-height:1.5;">
+      <h1 style="font-size:20px;margin-bottom:8px;">Your 15-min Meterline review request</h1>
+      <p style="color:#475569;margin-top:0;">Reference <strong>#${safeId}</strong></p>
+      <table style="width:100%;border-collapse:collapse;margin:16px 0;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;">
+        <tr>
+          <td style="padding:10px 14px;border-bottom:1px solid #E2E8F0;">Requested slot</td>
+          <td style="padding:10px 14px;border-bottom:1px solid #E2E8F0;text-align:right;font-weight:600;">${safeSlot}</td>
+        </tr>
+        <tr>
+          <td style="padding:10px 14px;">Monthly LLM spend</td>
+          <td style="padding:10px 14px;text-align:right;font-weight:600;">${safeSpend}</td>
+        </tr>
+      </table>
+      ${safeReport ? `<p><a href="${safeReport}" style="color:#047857;font-weight:600;">Open linked Burnline report →</a></p>` : ""}
+      <p style="color:#64748B;font-size:12px;margin-top:20px;">
+        Note: Meterline is a fictional company created for this assignment, so no real calendar invite will be charged or dispatched.
+      </p>
+    </div>
+  `;
+
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from,
+        to: [to],
+        subject: `Meterline 15-min review requested (${slot})`,
+        html,
+      }),
+      signal: AbortSignal.timeout(8000),
+    });
+
+    if (!res.ok) {
+      return { sent: false, reason: `Resend HTTP ${res.status}` };
+    }
+    return { sent: true };
+  } catch (err) {
+    return {
+      sent: false,
+      reason: err instanceof Error ? err.message : "Email request failed",
+    };
+  }
+}

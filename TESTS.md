@@ -6,7 +6,7 @@ Run all tests locally or in CI with:
 npm run test
 ```
 
-## Test Inventory (48 automated tests)
+## Test Inventory (51 automated tests)
 
 ### `tests/cost-engine.test.ts` (7 tests)
 1. **Baseline list-price calculation:** Verifies exact monthly spend computation from published per-1M token input/output rates (`gpt-6.3-astra`: 100K reqs × 1,000 in / 500 out = `$2,800.00`).
@@ -73,3 +73,8 @@ npm run test
 3. **Routing disable switch:** Verifies `routingMultiplier: 0` cleanly zeroes routing savings and updates rationale.
 4. **CSV export & formula-injection defense:** Verifies `csvEscape()` neutralizes leading `=`, `+`, `-`, `@` (CWE-1236) and exports exact rows.
 5. **Markdown Slack/PR summary:** Confirms exported summary includes table rows, WildChat preset, and custom assumptions.
+
+### `tests/booking.test.ts` (3 tests — 15-min review booking validation)
+1. **Valid booking with linked reportId:** Accepts valid slot, email, spend band, notes, and safe `reportId`.
+2. **Invalid email & reportId rejection:** Blocks malformed email addresses and path-traversal `reportId` strings.
+3. **Max note length enforcement:** Rejects notes exceeding `1,000` chars.

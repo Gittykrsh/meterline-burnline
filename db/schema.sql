@@ -28,3 +28,16 @@ CREATE TABLE IF NOT EXISTS llm_daily_spend (
   request_count INTEGER NOT NULL DEFAULT 0,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE IF NOT EXISTS review_requests (
+  id TEXT PRIMARY KEY,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  slot TEXT NOT NULL,
+  name TEXT,
+  email TEXT NOT NULL,
+  spend_band TEXT,
+  notes TEXT,
+  report_id TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_review_requests_created_at ON review_requests (created_at DESC);

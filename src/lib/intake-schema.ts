@@ -94,6 +94,22 @@ export const SaveReportRequestSchema = z.object({
   engineOptions: EngineOptionsSchema,
 });
 
+export const BookingRequestSchema = z.object({
+  slot: z.string().trim().min(3).max(80),
+  name: z.string().trim().max(120).optional().or(z.literal("")),
+  email: z.string().trim().email("Please enter a valid work email.").max(254),
+  spendBand: z.string().trim().max(60).optional().or(z.literal("")),
+  notes: z.string().trim().max(1000).optional().or(z.literal("")),
+  reportId: z
+    .string()
+    .trim()
+    .regex(/^[a-zA-Z0-9_-]{6,32}$/)
+    .optional()
+    .or(z.literal("")),
+  /** Honeypot field — real users leave this empty */
+  website: z.string().max(200).optional().or(z.literal("")),
+});
+
 export type ValidatedIntakeResponse = z.infer<typeof IntakeResponseSchema>;
 export type ValidatedSaveReportRequest = z.infer<typeof SaveReportRequestSchema>;
 

@@ -6,12 +6,31 @@ import type {
   WorkloadSummary,
 } from "./types";
 
+export interface StoredReviewRequest {
+  id: string;
+  createdAt: string;
+  slot: string;
+  name?: string;
+  email: string;
+  spendBand?: string;
+  notes?: string;
+  reportId?: string;
+}
+
 const globalStore = globalThis as typeof globalThis & {
   __burnlineReports?: Map<string, StoredReportRecord>;
+  __burnlineReviews?: Map<string, StoredReviewRequest>;
   __burnlineRateLimits?: Map<string, { windowStartMs: number; count: number }>;
   __burnlineDailySpend?: Map<string, { spentUsd: number; requestCount: number }>;
   __burnlineSchemaReady?: boolean;
 };
+
+function getMemReviews() {
+  if (!globalStore.__burnlineReviews) {
+    globalStore.__burnlineReviews = new Map();
+  }
+  return globalStore.__burnlineReviews;
+}
 
 function getMemReports() {
   if (!globalStore.__burnlineReports) {
@@ -74,6 +93,18 @@ export async function ensureSchema(): Promise<void> {
       spent_usd NUMERIC(10, 6) NOT NULL DEFAULT 0,
       request_count INTEGER NOT NULL DEFAULT 0,
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `;
+  await sql`
+    CREATE TABLE IF NOT EXISTS review_requests (
+      id TEXT PRIMARY KEY,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      slot TEXT NOT NULL,
+      name TEXT,
+      email TEXT NOT NULL,
+      spend_band TEXT,
+      notes TEXT,
+      report_id TEXT
     )
   `;
   globalStore.__burnlineSchemaReady = true;
@@ -204,4 +235,31 @@ export async function deleteReportById(id: string): Promise<boolean> {
     DELETE FROM reports WHERE id = ${id} RETURNING id
   `;
   return rows.length > 0;
+}
+
+export async function insertReviewRequest(
+  record: StoredReviewRequest,
+): Promise<{ storage: "postgres" | "memory" }> {
+  const sql = getSql();
+  if (!sql) {
+    setBounded(getMemReviews(), record.id, record);
+    return { storage: "memory" };
+  }
+
+  await ensureSchema();
+  await sql`
+    INSERT INTO review_requests (
+      id, created_at, slot, name, email, spend_band, notes, report_id
+    ) VALUES (
+      ${record.id},
+      ${record.createdAt},
+      ${record.slot},
+      ${record.name ?? null},
+      ${record.email},
+      ${record.spendBand ?? null},
+      ${record.notes ?? null},
+      ${record.reportId ?? null}
+    )
+  `;
+  return { storage: "postgres" };
 }
