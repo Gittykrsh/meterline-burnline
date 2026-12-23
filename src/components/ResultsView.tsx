@@ -59,14 +59,14 @@ export function ResultsView({
       : 0;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-9">
       {/* Headline metrics */}
       <section
         aria-label="Cost optimization headline summary"
-        className="space-y-4"
+        className="space-y-5"
       >
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="grid gap-5 sm:grid-cols-3">
+          <div className="card-lift rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
               Current monthly spend
             </p>
@@ -78,7 +78,7 @@ export function ResultsView({
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="card-lift rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
               Optimised monthly spend
             </p>
@@ -91,7 +91,7 @@ export function ResultsView({
             </p>
           </div>
 
-          <div className="rounded-2xl border border-emerald-300 bg-gradient-to-br from-emerald-50 to-teal-50 p-6 shadow-sm">
+          <div className="card-lift rounded-2xl border border-emerald-300 bg-gradient-to-br from-emerald-50 to-teal-50 p-6 shadow-sm">
             <p className="text-xs font-semibold uppercase tracking-wider text-emerald-800">
               Potential annual savings
             </p>
@@ -106,7 +106,7 @@ export function ResultsView({
         </div>
 
         {/* Visual Before vs After comparison card (screenshot-ready) */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="card-lift rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-semibold uppercase tracking-wide text-slate-600">
               Monthly bill comparison
@@ -173,10 +173,10 @@ export function ResultsView({
 
       {/* Tier-specific callout: >$1,000/mo or <$50/mo */}
       {summary.tier === "high" && (
-        <section className="rounded-2xl border border-emerald-700 bg-slate-900 p-6 text-white shadow-sm">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <div className="space-y-1.5">
-              <p className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">
+        <section className="card-lift rounded-2xl border border-emerald-700 bg-slate-900 p-7 text-white shadow-sm">
+          <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+            <div className="space-y-2">
+              <p className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-semibold text-emerald-300">
                 High-savings workload ·{" "}
                 {formatCurrency(summary.totalMonthlySavings)}/mo opportunity
               </p>
@@ -185,7 +185,7 @@ export function ResultsView({
                 {formatCurrency(summary.levers.committedCapacity)}/mo with
                 Meterline
               </h2>
-              <p className="max-w-2xl text-sm text-slate-300">
+              <p className="max-w-2xl text-sm leading-relaxed text-slate-300">
                 You can pocket{" "}
                 <strong className="text-white">
                   {formatCurrency(summary.selfServeMonthlySavings)}/mo
@@ -209,7 +209,7 @@ export function ResultsView({
       )}
 
       {summary.tier === "low" && (
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <section className="card-lift rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
           <div className="flex items-start gap-3">
             <CheckCircle2
               className="mt-0.5 h-6 w-6 shrink-0 text-emerald-700"

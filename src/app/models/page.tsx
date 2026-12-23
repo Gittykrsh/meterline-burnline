@@ -21,49 +21,63 @@ export default function ModelsPage() {
 
   return (
     <div className="min-h-screen">
-      <header className="border-b border-slate-200/80 bg-canvas/90 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2 text-slate-900">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-700 text-white">
+      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-canvas/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-4 sm:px-6">
+          <Link href="/" className="btn-tactile flex items-center gap-2.5 rounded-lg text-slate-900">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-700 text-white shadow-sm">
               <Flame className="h-4 w-4" aria-hidden="true" />
             </div>
             <span className="text-base font-bold tracking-tight">Burnline</span>
           </Link>
-          <nav aria-label="Primary" className="flex items-center gap-5 text-sm">
+          <nav aria-label="Primary" className="flex items-center gap-1.5 text-sm sm:gap-2">
             <Link
               href="/"
-              className="font-medium text-slate-700 hover:text-emerald-700"
+              className="btn-tactile rounded-lg px-3.5 py-1.5 font-medium text-slate-700 hover:bg-slate-100 hover:text-emerald-700"
             >
               Calculator
             </Link>
-            <Link href="/models" className="font-semibold text-emerald-700">
+            <Link
+              href="/models"
+              className="btn-tactile rounded-lg bg-emerald-50 px-3.5 py-1.5 font-semibold text-emerald-800"
+            >
               Models
+            </Link>
+            <Link
+              href="/book"
+              className="btn-tactile hidden rounded-lg px-3.5 py-1.5 font-medium text-slate-700 hover:bg-slate-100 hover:text-emerald-700 sm:inline-block"
+            >
+              Book review
             </Link>
           </nav>
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl space-y-10 px-4 pb-20 pt-10 sm:px-6">
-        <div>
+      <main className="mx-auto max-w-5xl space-y-12 px-5 pb-24 pt-12 sm:px-6 sm:pt-14">
+        <div className="space-y-4">
           <Link
             href="/"
-            className="mb-3 inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-900"
+            className="group inline-flex items-center gap-1.5 rounded-md py-1 text-xs font-medium text-slate-500 hover:text-slate-900"
           >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <ArrowLeft
+              className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-x-0.5"
+              aria-hidden="true"
+            />
             Back to calculator
           </Link>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">
-            Model Rate Card &amp; Quality Tiers
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm text-slate-600">
-            Every price used in Burnline’s deterministic cost engine, verified
-            against official provider docs on{" "}
-            <span className="font-mono font-medium text-slate-900">
-              {PRICING_CHECKED_DATE}
-            </span>
-            . Click any column header to sort or switch tasks to inspect quality
-            tier placements.
-          </p>
+          <div className="space-y-2">
+            <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+              Model Rate Card &amp; Quality Tiers
+            </h1>
+            <p className="max-w-2xl text-sm leading-relaxed text-slate-600">
+              Every price used in Burnline’s deterministic cost engine, verified
+              against official provider docs on{" "}
+              <span className="font-mono font-medium text-slate-900">
+                {PRICING_CHECKED_DATE}
+              </span>
+              . Click any column header to sort or switch tasks to inspect quality
+              tier placements.
+            </p>
+          </div>
         </div>
 
         <ModelsExplorer />

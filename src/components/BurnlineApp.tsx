@@ -142,10 +142,10 @@ export function BurnlineApp() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-9">
       {/* Clickable 4-step orientation strip — highlights cleanly on hover */}
       <nav aria-label="Audit steps">
-        <ol className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        <ol className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
             { num: 1, title: "Describe or import", sub: "Plain English, CSV, or manual" },
             { num: 2, title: "Review & tune", sub: "Verify inferred defaults" },
@@ -156,7 +156,7 @@ export function BurnlineApp() {
               <button
                 type="button"
                 onClick={() => handleStepClick(step.num)}
-                className="btn-tactile group w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-left shadow-sm hover:border-emerald-700 hover:bg-emerald-50/75 hover:shadow-md focus-visible:border-emerald-700 focus-visible:bg-emerald-50/75"
+                className="btn-tactile group w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-left shadow-sm hover:-translate-y-0.5 hover:border-emerald-700 hover:bg-emerald-50/75 hover:shadow-md focus-visible:border-emerald-700 focus-visible:bg-emerald-50/75"
               >
                 <div className="flex items-center gap-2">
                   <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 font-mono text-[11px] font-bold text-slate-700 transition-colors duration-150 group-hover:bg-emerald-700 group-hover:text-white group-focus-visible:bg-emerald-700 group-focus-visible:text-white">

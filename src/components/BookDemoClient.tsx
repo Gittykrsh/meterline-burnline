@@ -121,14 +121,14 @@ export function BookDemoClient({ reportId }: BookDemoClientProps) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
+      className="animate-fade-up space-y-7 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-9"
     >
       {reportId && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-2.5 text-xs text-emerald-900">
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-xs text-emerald-900">
           Attached Burnline report:{" "}
           <Link
             href={`/r/${reportId}`}
-            className="font-mono font-semibold underline"
+            className="font-mono font-semibold underline hover:text-emerald-950"
           >
             /r/{reportId}
           </Link>
@@ -136,11 +136,11 @@ export function BookDemoClient({ reportId }: BookDemoClientProps) {
       )}
 
       <div>
-        <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-900">
+        <h2 className="mb-3.5 flex items-center gap-2 text-sm font-semibold text-slate-900">
           <Calendar className="h-4 w-4 text-emerald-700" aria-hidden="true" />
           1. Pick a 15-minute slot
         </h2>
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {SLOTS.map((s) => {
             const active = selectedSlot === s.id;
             return (
@@ -148,16 +148,16 @@ export function BookDemoClient({ reportId }: BookDemoClientProps) {
                 key={s.id}
                 type="button"
                 onClick={() => setSelectedSlot(s.id)}
-                className={`btn-tactile rounded-xl border px-3.5 py-3 text-left ${
+                className={`btn-tactile rounded-xl border px-4 py-3.5 text-left ${
                   active
                     ? "border-emerald-700 bg-emerald-50 shadow-sm"
-                    : "border-slate-200 bg-white hover:border-emerald-400 hover:bg-emerald-50/40"
+                    : "border-slate-200 bg-white hover:border-emerald-400 hover:bg-emerald-50/50 hover:shadow-sm"
                 }`}
               >
                 <span className="block text-xs font-semibold text-slate-900">
                   {s.day} · {s.time}
                 </span>
-                <span className="mt-0.5 flex items-center gap-1 text-[11px] text-slate-500">
+                <span className="mt-1 flex items-center gap-1 text-[11px] text-slate-500">
                   <Clock className="h-3 w-3" aria-hidden="true" />
                   {s.date}
                 </span>
@@ -167,7 +167,7 @@ export function BookDemoClient({ reportId }: BookDemoClientProps) {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label
             htmlFor="book-name"

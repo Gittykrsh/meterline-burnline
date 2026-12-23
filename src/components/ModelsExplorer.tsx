@@ -59,16 +59,16 @@ export function ModelsExplorer() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {/* Controls */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setProvider("all")}
-            className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+            className={`btn-tactile rounded-lg px-3.5 py-1.5 text-xs font-medium ${
               provider === "all"
-                ? "bg-slate-900 text-white"
+                ? "bg-slate-900 text-white shadow-sm"
                 : "bg-slate-100 text-slate-700 hover:bg-slate-200"
             }`}
           >
@@ -79,9 +79,9 @@ export function ModelsExplorer() {
               key={p}
               type="button"
               onClick={() => setProvider(p)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+              className={`btn-tactile rounded-lg px-3.5 py-1.5 text-xs font-medium ${
                 provider === p
-                  ? "bg-slate-900 text-white"
+                  ? "bg-slate-900 text-white shadow-sm"
                   : "bg-slate-100 text-slate-700 hover:bg-slate-200"
               }`}
             >
@@ -175,8 +175,11 @@ export function ModelsExplorer() {
                     : "bg-slate-100 text-slate-700 ring-slate-200";
 
               return (
-                <tr key={m.id} className="hover:bg-slate-50/70">
-                  <td className="px-5 py-3">
+                <tr
+                  key={m.id}
+                  className="transition-colors duration-150 hover:bg-emerald-50/40"
+                >
+                  <td className="px-5 py-3.5">
                     <div className="font-semibold text-slate-900">{m.name}</div>
                     <div className="text-xs text-slate-500">
                       {m.providerLabel} ·{" "}

@@ -26,16 +26,16 @@ export function AdvancedAssumptions({
     options.routingMultiplier !== DEFAULT_ENGINE_OPTIONS.routingMultiplier;
 
   return (
-    <details className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 rounded-lg py-0.5 text-sm font-semibold text-slate-900 transition hover:text-emerald-800">
-        <span className="inline-flex items-center gap-2">
+    <details className="card-lift rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-3 rounded-lg py-0.5 text-sm font-semibold text-slate-900 hover:text-emerald-800">
+        <span className="inline-flex items-center gap-2.5">
           <SlidersHorizontal
             className="h-4 w-4 text-emerald-700"
             aria-hidden="true"
           />
           Advanced assumptions (optional)
           {isCustom && (
-            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-800 ring-1 ring-emerald-200">
+            <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-800 ring-1 ring-emerald-200">
               Customised
             </span>
           )}
@@ -47,7 +47,7 @@ export function AdvancedAssumptions({
         </span>
       </summary>
 
-      <div className="mt-4 space-y-5 border-t border-slate-100 pt-4">
+      <div className="mt-5 space-y-6 border-t border-slate-100 pt-5">
         <div className="grid gap-5 md:grid-cols-3">
           {/* Cache hit rate slider */}
           <div className="space-y-2">
