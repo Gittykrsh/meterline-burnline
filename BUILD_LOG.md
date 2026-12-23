@@ -26,11 +26,11 @@
 **Tomorrow:** Deploy live on Vercel, run mobile Lighthouse, and collect real prompt-edge-case notes + customer interviews.
 
 ## Day 4 — 2026-12-24
-**Hours worked:** _TBD_
-**Shipped today:** _Fill in honestly at end of Day 4._
-**Learned:** _TBD_
-**Stuck on:** _TBD_
-**Tomorrow:** _TBD_
+**Hours worked:** _Update with your actual hours_
+**Shipped today:** Integrated persistent `/book` review requests (`POST /api/book`, Neon Postgres `review_requests`, Resend confirmation email, `?report=<id>` linking, 3 new tests → 51/51 total). Fixed `/book` badge overlap, added smooth page transitions (`src/app/template.tsx`) and cohesive UI transitions/spacing. Ran full 8/8 Chrome E2E QA pass (incl. live Gemini intake, Postgres report save, PII-stripped `/r/[id]`, `/book`, `/models`, `/embed`, and 3.13 GB `WildChat-1M` showcase) with zero app console errors. Removed `@view-transition` collision, fixed HTML5 `min={0} step={1}` numeric input validation, cleaned literal backticks in `DeepSeek-R1`, fixed single `color-contrast` badge (`text-slate-600`), synced `TESTS.md` WildChat stats, verified all 9/9 pricing/dataset source URLs return HTTP `200`, verified green GitHub Actions CI, cleaned synthetic QA rows from Neon Postgres, and ran mobile Lighthouse audits.
+**Learned:** Pairing CSS `@view-transition { navigation: auto; }` with Next.js App Router client navigation triggers an `InvalidStateError` in Chrome; `template.tsx` delivers smooth route transitions cleanly with zero console errors. Also `min={1}` with `step={100}` fails HTML5 constraint validation on round values like `40000` (`(40000-1) % 100 !== 0`).
+**Stuck on:** Ready for Vercel production deploy, setting AI Studio budget cap, conducting/logging 3 real customer conversations, and completing `RETRO.md` + `README.md` screenshots/demo video.
+**Tomorrow:** Deploy live on Vercel, run live URL + Resend email verification, add screenshots/demo link, and record real customer conversations.
 
 ## Day 5 — 2026-12-25
 **Hours worked:** _TBD_

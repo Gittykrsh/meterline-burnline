@@ -155,7 +155,7 @@ export default function HomePage() {
                 Sample Eng Lead, Series A SaaS
               </span>
             </p>
-            <span className="w-fit shrink-0 rounded-md bg-slate-100 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+            <span className="w-fit shrink-0 rounded-md bg-slate-100 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-slate-600">
               Mocked preview
             </span>
           </div>

@@ -203,7 +203,7 @@ export function ModelsExplorer() {
                         -{Math.round(m.batchDiscount * 100)}%
                       </span>
                     ) : (
-                      <span className="text-slate-400">No</span>
+                      <span className="text-slate-600">No</span>
                     )}
                   </td>
                   <td className="px-4 py-3 text-center">

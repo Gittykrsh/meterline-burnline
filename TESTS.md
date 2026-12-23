@@ -63,9 +63,9 @@ npm run test
 5. **Real `:batch` discount verification:** Confirms OpenRouter `:batch` variants apply an exact 50% discount on real models.
 
 ### `tests/wildchat-benchmark.test.ts` (3 tests — 3.13 GB WildChat-1M benchmark)
-1. **Multi-GB provenance & shard coverage:** Confirms `14` Parquet shards (`3.13 GB`), `837,987` conversations, and `1,960,059` API turns.
-2. **Percentile monotonicity & cache-share bounds:** Verifies `p25 ≤ p50 ≤ p75 ≤ p90 ≤ p95 ≤ p99` across input/output/turn distributions and valid repeated-prefix share.
-3. **3.15B-token cost-engine scale test:** Runs `calculateLineCost()` across the full empirical WildChat-1M volume cleanly with zero numerical overflow.
+1. **Multi-GB provenance & shard coverage:** Confirms `14` Parquet shards (`3.13 GB`), `837,987` raw rows → `819,860` clean conversations (`98%` kept), and `1,925,202` reconstructed API turns.
+2. **Percentile monotonicity & cache-share bounds:** Verifies `p25 ≤ p50 ≤ p75 ≤ p90 ≤ p95 ≤ p99` across input/output/turn distributions and valid repeated-prefix share (`82.5%`).
+3. **3.03B-token cost-engine scale test:** Runs `calculateLineCost()` across the full empirical WildChat-1M volume cleanly with zero numerical overflow.
 
 ### `tests/advanced-options.test.ts` (5 tests — Advanced assumptions & export safety)
 1. **Cache-hit rate sensitivity:** Confirms caching savings drop monotonically when `cacheHitRate` drops from 95% to 60%.
