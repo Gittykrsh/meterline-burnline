@@ -1,5 +1,7 @@
 # Burnline — Free LLM API Cost Optimizer (by Meterline)
 
+[![CI](https://github.com/Gittykrsh/meterline-burnline/actions/workflows/ci.yml/badge.svg)](https://github.com/Gittykrsh/meterline-burnline/actions/workflows/ci.yml)
+
 Burnline helps engineers and founders stop overpaying for LLM API calls. Describe your workload in plain English (or fill the structured form), compare 19 current models across 6 providers, and get an instant, deterministic breakdown of model downgrades, prompt caching, batch pricing, smart routing, and Meterline's assumed 20% committed-use discount.
 
 **Live URL:** _Add your deployed Vercel URL here before submission_
@@ -78,3 +80,20 @@ npm run build
 3. **Zero-dependency CSS/SVG bar chart over Recharts/Chart.js:** Shipping a lightweight semantic stacked bar chart keeps the client bundle small for high mobile Lighthouse Performance scores while supporting crisp accessibility labels.
 4. **Strict non-overlapping lever order (`downgrade → caching → batch → routing → committed`):** Applying caching/batch to a model you just recommended replacing inflates savings. Computing each lever only against remaining spend guarantees exact mathematical additivity.
 5. **Conservative fallback pricing for DeepSeek & Together AI:** DeepSeek's API charges peak/off-peak rates and has no batch API; Together AI's serverless Llama tier omits prompt caching and batch discounts. Modelling peak rates conservatively and disabling unsupported levers earns engineer trust over inflated savings numbers.
+
+## Project Docs
+
+| File | Contents |
+| :--- | :--- |
+| [`ARCHITECTURE.md`](ARCHITECTURE.md) | System diagram, data flow, stack justification, cost/latency caps, 10k/day scaling |
+| [`BUILD_LOG.md`](BUILD_LOG.md) | 6-day chronological build log |
+| [`RETRO.md`](RETRO.md) | Post-build retrospective & AI tool disclosure |
+| [`TESTS.md`](TESTS.md) | Inventory of all 51 automated Vitest tests |
+| [`PRICING_SOURCES.md`](PRICING_SOURCES.md) | Official provider pricing URLs & verification dates |
+| [`MODEL_TIERS.md`](MODEL_TIERS.md) | Quality tier placements per task type with benchmark links |
+| [`PROMPTS.md`](PROMPTS.md) | Gemini extraction system prompt, JSON schema & iterations |
+| [`GTM.md`](GTM.md) | Target user, distribution channels & 30-day launch plan |
+| [`UNIT_ECONOMICS.md`](UNIT_ECONOMICS.md) | LTV, CAC, conversion funnel & $1M ARR math |
+| [`CUSTOMER_CONVERSATIONS.md`](CUSTOMER_CONVERSATIONS.md) | Real user interview notes |
+| [`LANDING_COPY.md`](LANDING_COPY.md) | Hero copy, CTA, mocked social proof & FAQ |
+| [`METRICS.md`](METRICS.md) | North Star metric, input metrics & instrumentation plan |
