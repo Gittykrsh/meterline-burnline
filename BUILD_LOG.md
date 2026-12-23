@@ -19,11 +19,11 @@
 **Tomorrow:** Deploy live on Vercel, run real plain-English prompts against Gemini Flash, capture screenshots, and conduct/log customer interviews.
 
 ## Day 3 — 2026-12-23
-**Hours worked:** _TBD_
-**Shipped today:** _Fill in honestly at end of Day 3._
-**Learned:** _TBD_
-**Stuck on:** _TBD_
-**Tomorrow:** _TBD_
+**Hours worked:** _Update with your actual hours_
+**Shipped today:** Wired real `.env` credentials (Google Gemini API, Neon Serverless Postgres, Resend API, strong 32-byte `REPORT_TOKEN_SECRET`). Caught and fixed two real live-integration bugs: upgraded retired `gemini-2.5-flash` → `gemini-3.5-flash`, then benchmarked `gemini-3.5-flash` (`12.4s`, `149` hidden thinking tokens, hit our `12s` timeout!) vs. `gemini-3.5-flash-lite` (`2.9s`, zero wasted thinking tokens — **4.3× faster**) and switched default to `gemini-3.5-flash-lite`. Also switched `RESEND_FROM_EMAIL` from placeholder to `onboarding@resend.dev` and improved the sandbox rejection message in `src/app/api/reports/route.ts`.
+**Learned:** Live integration testing caught a real latency/cost trap that unit tests couldn't: thinking-enabled models silently spend ~150+ reasoning tokens even on tiny JSON extraction prompts. Matching the extraction task to `flash-lite` cut latency over 4× and lowered token spend.
+**Stuck on:** Still need to deploy to Vercel with the same env vars, test receiving a real Resend email on the Resend signup address, and complete the 3 real customer conversations.
+**Tomorrow:** Deploy live on Vercel, run mobile Lighthouse, and collect real prompt-edge-case notes + customer interviews.
 
 ## Day 4 — 2026-12-24
 **Hours worked:** _TBD_

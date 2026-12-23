@@ -2,7 +2,7 @@
 
 The **only** place Burnline calls an LLM is `POST /api/intake` (plain-English workload extraction). Cost calculations, lever ordering, and model recommendations are 100% deterministic TypeScript in `src/lib/cost-engine.ts`.
 
-- **Model:** `gemini-3.5-flash` (overridable via `GEMINI_MODEL` env var)
+- **Model:** `gemini-3.5-flash-lite` (overridable via `GEMINI_MODEL` env var; switched from `gemini-3.5-flash` after live testing showed hidden thinking tokens added `12.4s` latency vs. `2.9s` on `flash-lite`)
 - **Temperature:** `0.1`
 - **Timeout:** `12s` (`AbortSignal.timeout(12_000)`)
 - **Max output tokens:** `1,400`

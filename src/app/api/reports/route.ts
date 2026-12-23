@@ -142,7 +142,9 @@ export async function POST(request: Request) {
       emailSent: emailResult.sent,
       emailNote: emailResult.sent
         ? "Report link emailed to you."
-        : "Report saved! Email delivery is not configured in this environment yet.",
+        : process.env.RESEND_API_KEY
+          ? "Report saved! Email delivery was rejected by the sender (note: Resend's onboarding@resend.dev sandbox only delivers to your own Resend account email)."
+          : "Report saved! Email delivery is not configured in this environment yet.",
     },
     { status: 201, headers: NO_STORE_HEADERS },
   );

@@ -57,7 +57,7 @@ npm run build
 | :--- | :---: | :--- | :--- |
 | `NEXT_PUBLIC_SITE_URL` | Prod | `http://localhost:3000` | Base URL for share links and OG metadata |
 | `GEMINI_API_KEY` | Optional | — | Server-side key for plain-English intake |
-| `GEMINI_MODEL` | Optional | `gemini-3.5-flash` | Gemini model ID for extraction |
+| `GEMINI_MODEL` | Optional | `gemini-3.5-flash-lite` | Gemini model ID for extraction |
 | `AI_INTAKE_ENABLED` | Optional | `true` | Kill-switch (`false` disables AI intake cleanly) |
 | `LLM_DAILY_CAP_USD` | Optional | `5.00` | Hard daily LLM spend cap (clamped to `≤$5.00`) |
 | `INTAKE_RATE_LIMIT_PER_HOUR` | Optional | `10` | Per-IP hourly rate limit on `/api/intake` |
