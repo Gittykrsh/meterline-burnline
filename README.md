@@ -4,7 +4,7 @@
 
 Burnline helps engineers and founders stop overpaying for LLM API calls. Describe your workload in plain English (or fill the structured form), compare 19 current models across 6 providers, and get an instant, deterministic breakdown of model downgrades, prompt caching, batch pricing, smart routing, and Meterline's assumed 20% committed-use discount.
 
-**Live URL:** _Add your deployed Vercel URL here before submission_
+**Live URL:** https://meterline-burnline.vercel.app
 **Demo Video:** _Add your Loom / YouTube demo link here before submission_
 
 ## Screenshots
