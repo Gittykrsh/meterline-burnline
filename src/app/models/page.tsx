@@ -69,13 +69,13 @@ export default function ModelsPage() {
               Model Rate Card &amp; Quality Tiers
             </h1>
             <p className="max-w-2xl text-sm leading-relaxed text-slate-600">
-              Every price used in Burnline’s deterministic cost engine, verified
-              against official provider docs on{" "}
+              All 19 model rates used in the calculator, checked against
+              official provider pricing pages on{" "}
               <span className="font-mono font-medium text-slate-900">
                 {PRICING_CHECKED_DATE}
               </span>
-              . Click any column header to sort or switch tasks to inspect quality
-              tier placements.
+              . Click any column header to sort or switch tasks to compare
+              quality tiers.
             </p>
           </div>
         </div>
