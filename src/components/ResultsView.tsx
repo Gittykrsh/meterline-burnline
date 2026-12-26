@@ -502,11 +502,11 @@ export function ResultsView({
           <div className="flex flex-wrap gap-2 pt-1">
             {[
               { name: "OpenAI", url: "https://developers.openai.com/api/docs/pricing" },
-              { name: "Anthropic", url: "https://docs.anthropic.com/en/docs/about-claude/pricing" },
-              { name: "Google Gemini", url: "https://ai.google.dev/gemini-api/docs/pricing" },
-              { name: "Mistral", url: "https://mistral.ai/pricing" },
+              { name: "Anthropic", url: "https://platform.claude.com/docs/en/about-claude/pricing" },
+              { name: "Google Gemini", url: "https://cloud.google.com/model-garden/pricing" },
+              { name: "Mistral", url: "https://docs.mistral.ai/inference/pricing" },
               { name: "DeepSeek", url: "https://api-docs.deepseek.com/quick_start/pricing" },
-              { name: "Together AI", url: "https://www.together.ai/pricing" },
+              { name: "Together AI", url: "https://docs.together.ai/docs/serverless/models" },
             ].map((src) => (
               <a
                 key={src.name}

@@ -14,9 +14,20 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, "");
+const vercelSiteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim()
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.trim().replace(/\/+$/, "")}`
+  : process.env.VERCEL_URL?.trim()
+    ? `https://${process.env.VERCEL_URL.trim().replace(/\/+$/, "")}`
+    : undefined;
 const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ||
-  "http://localhost:3000";
+  configuredSiteUrl && !configuredSiteUrl.includes("localhost")
+    ? configuredSiteUrl
+    : vercelSiteUrl ||
+      configuredSiteUrl ||
+      (process.env.NODE_ENV === "production"
+        ? "https://meterline-burnline.vercel.app"
+        : "http://localhost:3000");
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

@@ -34,13 +34,23 @@ export function sanitizeHttpUrl(raw: string, fallback: string): string {
  */
 export function resolveSafeSiteUrl(request: Request): string {
   const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, "");
-  if (configured) {
+  const vercelProdUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim().replace(/\/+$/, "");
+  const vercelUrl = process.env.VERCEL_URL?.trim().replace(/\/+$/, "");
+
+  if (configured && !(configured.includes("localhost") && (vercelProdUrl || vercelUrl))) {
     return sanitizeHttpUrl(configured, "http://localhost:3000").replace(/\/+$/, "");
   }
 
-  const vercelUrl = process.env.VERCEL_URL?.trim().replace(/\/+$/, "");
+  if (vercelProdUrl) {
+    return `https://${vercelProdUrl}`;
+  }
+
   if (vercelUrl) {
     return `https://${vercelUrl}`;
+  }
+
+  if (configured) {
+    return sanitizeHttpUrl(configured, "http://localhost:3000").replace(/\/+$/, "");
   }
 
   // In local dev without env vars, allow loopback origins only
