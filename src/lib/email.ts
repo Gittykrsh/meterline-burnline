@@ -19,7 +19,7 @@ export async function sendReportEmail({
 }: SendReportEmailArgs): Promise<{ sent: boolean; reason?: string }> {
   const apiKey = process.env.RESEND_API_KEY;
   const from =
-    process.env.RESEND_FROM_EMAIL ?? "Burnline <reports@example.com>";
+    process.env.RESEND_FROM_EMAIL ?? "Burnline <onboarding@resend.dev>";
 
   if (!apiKey) {
     return { sent: false, reason: "RESEND_API_KEY not configured" };

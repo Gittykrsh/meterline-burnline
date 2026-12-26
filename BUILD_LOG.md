@@ -41,7 +41,7 @@
 
 ## Day 6 — 2026-12-26
 **Hours worked:** 2 *(incl. Vercel deployment, live checks & final submission prep)*
-**Shipped today:** Deployed Burnline to production on Vercel at `https://meterline-burnline.vercel.app` (51s build), added the live URL to `README.md`, verified live production pages and `/api/health`, and pushed final Day 6 commit — reaching **5 / 5** distinct calendar commit days (`2026-12-21`, `2026-12-22`, `2026-12-23`, `2026-12-24`, `2026-12-26`).
-**Learned:** Production deployment confirmed the entire Next.js 15 + Tailwind + Postgres + Resend + Gemini stack builds cleanly on Vercel on the first try.
-**Stuck on:** Personal inputs remaining before final Google Form submit: real `Hours worked`, `RETRO.md` Section 5 ratings, demo video link, and 3 real customer conversations.
+**Shipped today:** Deployed Burnline to production on Vercel at `https://meterline-burnline.vercel.app` (51s build), added the live URL and Google Drive demo video link to `README.md`, verified live production pages and `/api/health`, pushed Day 6 updates (`5/5` distinct calendar commit days through Dec 26, plus Dec 27 link/OG-metadata polish commits = **`6/5`** total: `2026-12-21`, `2026-12-22`, `2026-12-23`, `2026-12-24`, `2026-12-26`, `2026-12-27`), and finalized `BUILD_LOG.md` hours and `RETRO.md` self-ratings.
+**Learned:** Production deployment confirmed the entire Next.js 15 + Tailwind + Postgres + Resend + Gemini stack builds cleanly on Vercel on the first try. Live link checking also caught redirected/broken provider pricing docs and a missing production `metadataBase` fallback (both fixed so live OG images and every link resolve cleanly).
+**Stuck on:** Three live customer interviews in `CUSTOMER_CONVERSATIONS.md` could not be scheduled before submission and are documented honestly as pending (zero fabricated quotes).
 **Tomorrow:** Post-submission review and Round 2 prep.

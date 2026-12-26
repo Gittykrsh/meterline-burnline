@@ -6,16 +6,16 @@ Burnline maps every model to a **1–3 quality tier per task type** (`3 = Fronti
 - **"Cheapest that works"** → Tier `1`, `2`, and `3` models are eligible.
 
 ## Primary Public Benchmarks & References
-- **LMArena (Chatbot Arena Elo)**: https://lmarena.ai/leaderboard (human preference for chat & general quality)
+- **LMArena (Chatbot Arena Elo)**: https://arena.ai/leaderboard (human preference for chat & general quality)
 - **LiveBench 2.0**: https://livebench.ai/ (contamination-free reasoning, coding, browser/agentic, data analysis)
 - **Artificial Analysis Intelligence Index**: https://artificialanalysis.ai/ (composite intelligence, speed, context & pricing)
 - **Provider documentation**:
   - OpenAI: https://developers.openai.com/api/docs/models
-  - Anthropic: https://docs.anthropic.com/en/docs/about-claude/models/overview
-  - Google Gemini: https://ai.google.dev/gemini-api/docs/models
-  - Mistral: https://docs.mistral.ai/getting-started/models/
+  - Anthropic: https://platform.claude.com/docs/en/models/overview
+  - Google Gemini: https://aistudio.google.com/docs/models
+  - Mistral: https://docs.mistral.ai/models
   - DeepSeek: https://api-docs.deepseek.com/quick_start/pricing
-  - Meta Llama / Together AI: https://docs.together.ai/docs/serverless-models
+  - Meta Llama / Together AI: https://docs.together.ai/docs/serverless/models
 
 ## Tier Matrix by Task Type
 

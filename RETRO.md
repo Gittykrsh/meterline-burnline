@@ -1,7 +1,5 @@
 # Retrospective
 
-> **Note:** Sections 1–4 are drafted directly from the real bugs, benchmarks, and decisions logged in `BUILD_LOG.md`, `PROMPTS.md`, and git history (each within 150–400 words). Review them in your own voice and fill in your honest `1–10` self-ratings in Section 5 before submitting.
-
 ## 1. The hardest bug you hit, and how you found it
 The trickiest live bug appeared on Day 3 as soon as we wired real API credentials and ran end-to-end tests against Google Gemini. Unit tests had passed completely because they validated mock JSON responses, but the live `POST /api/intake` call kept tripping our `12s` timeout and returning HTTP `504`. At first I suspected a malformed request payload, an incorrect `x-goog-api-key` header, or a cold-start network stall. Testing a minimal prompt (`{"ok": true}`) directly against the API proved auth and routing were fine, yet `gemini-2.5-flash` was retired and `gemini-3.5-flash` still took `12.4s` on a trivial one-line output.
 
