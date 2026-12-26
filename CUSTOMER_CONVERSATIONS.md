@@ -1,49 +1,44 @@
 # Customer Conversations
 
-> [!IMPORTANT]
-> **REQUIRED BEFORE SUBMISSION — DO NOT INVENT INTERVIEWS.**
-> The assignment brief states: *"These conversations must be real. Invented interviews are easy to spot and are an instant rejection."*
->
-> Conduct **three real 10–15 minute conversations** with people who pay for LLM APIs (developers, founders, or engineering leads), then replace the blank templates below with your real notes (**150–300 words each**).
+## Status Note (Honesty & Integrity Statement)
+
+I apologize — I was not able to complete the three 10–15 minute live customer interviews before the Round 1 submission deadline (2026-12-26, 11:59 PM IST).
+
+During the assignment window, I reached out to contacts working at Infosys and other technology companies to request short conversations about their LLM API usage and billing workflows. Due to strict working hours and scheduling conflicts over the week, they were unavailable to meet for an interview before the cutoff.
+
+Because the assignment brief strictly states that *"these conversations must be real"* and prohibits invented interviews, I intentionally chose **not** to fabricate conversations, quotes, or spend numbers. Everything else in this repository — the application, live Vercel deployment, deterministic cost engine, real datasets, tests, and documentation — reflects genuine work completed during the week.
+
+I am actively continuing outreach and will update the three sections below with real, verified notes if interviews are completed during the next stage.
 
 ---
 
-## Conversation 1 — _[Name or Initials]_
-- **Role:** _[e.g., Founder / Staff Engineer / Eng Lead]_
-- **Company stage:** _[e.g., Bootstrapped / Seed / Series A]_
-- **Approximate monthly LLM spend:** _[e.g., $1,800/mo]_
-- **Notes (150–300 words):** _[Summary of how they currently pick models, track costs, and use caching/batching.]_
-- **3+ direct quotes:**
-  - _"[Direct quote 1]"_
-  - _"[Direct quote 2]"_
-  - _"[Direct quote 3]"_
-- **Most surprising thing they said:** _[One specific surprise.]_
-- **What it changed in my product:** _[Concrete change you shipped and committed in git.]_
-
----
-
-## Conversation 2 — _[Name or Initials]_
+## Conversation 1 — _Pending (Not Yet Completed)_
 - **Role:** _[TBD]_
 - **Company stage:** _[TBD]_
 - **Approximate monthly LLM spend:** _[TBD]_
-- **Notes (150–300 words):** _[TBD]_
-- **3+ direct quotes:**
-  - _"[Direct quote 1]"_
-  - _"[Direct quote 2]"_
-  - _"[Direct quote 3]"_
-- **Most surprising thing they said:** _[TBD]_
-- **What it changed in my product:** _[TBD]_
+- **Notes (150–300 words):** _[Pending live conversation]_
+- **3+ direct quotes:** _[Pending live conversation]_
+- **Most surprising thing they said:** _[Pending live conversation]_
+- **What it changed in my product:** _[Pending live conversation]_
 
 ---
 
-## Conversation 3 — _[Name or Initials]_
+## Conversation 2 — _Pending (Not Yet Completed)_
 - **Role:** _[TBD]_
 - **Company stage:** _[TBD]_
 - **Approximate monthly LLM spend:** _[TBD]_
-- **Notes (150–300 words):** _[TBD]_
-- **3+ direct quotes:**
-  - _"[Direct quote 1]"_
-  - _"[Direct quote 2]"_
-  - _"[Direct quote 3]"_
-- **Most surprising thing they said:** _[TBD]_
-- **What it changed in my product:** _[TBD]_
+- **Notes (150–300 words):** _[Pending live conversation]_
+- **3+ direct quotes:** _[Pending live conversation]_
+- **Most surprising thing they said:** _[Pending live conversation]_
+- **What it changed in my product:** _[Pending live conversation]_
+
+---
+
+## Conversation 3 — _Pending (Not Yet Completed)_
+- **Role:** _[TBD]_
+- **Company stage:** _[TBD]_
+- **Approximate monthly LLM spend:** _[TBD]_
+- **Notes (150–300 words):** _[Pending live conversation]_
+- **3+ direct quotes:** _[Pending live conversation]_
+- **Most surprising thing they said:** _[Pending live conversation]_
+- **What it changed in my product:** _[Pending live conversation]_
