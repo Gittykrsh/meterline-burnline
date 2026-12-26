@@ -175,7 +175,7 @@ export const MODELS: ModelSpec[] = [
       rag: 3,
       agentic: 3,
     },
-    pricingUrl: "https://docs.anthropic.com/en/docs/about-claude/pricing",
+    pricingUrl: "https://platform.claude.com/docs/en/about-claude/pricing",
     tradeOffNote: "Top LiveBench & Artificial Analysis reasoning; 97.5% cache read discount.",
   },
   {
@@ -201,7 +201,7 @@ export const MODELS: ModelSpec[] = [
       rag: 3,
       agentic: 3,
     },
-    pricingUrl: "https://docs.anthropic.com/en/docs/about-claude/pricing",
+    pricingUrl: "https://platform.claude.com/docs/en/about-claude/pricing",
     tradeOffNote: "Half the price of Fable 5.2 while staying frontier across all tasks.",
   },
   {
@@ -227,7 +227,7 @@ export const MODELS: ModelSpec[] = [
       rag: 2,
       agentic: 2,
     },
-    pricingUrl: "https://docs.anthropic.com/en/docs/about-claude/pricing",
+    pricingUrl: "https://platform.claude.com/docs/en/about-claude/pricing",
     tradeOffNote: "Strong all-rounder for production chat and RAG at 2x cheaper than Opus.",
   },
   {
@@ -253,7 +253,7 @@ export const MODELS: ModelSpec[] = [
       rag: 1,
       agentic: 1,
     },
-    pricingUrl: "https://docs.anthropic.com/en/docs/about-claude/pricing",
+    pricingUrl: "https://platform.claude.com/docs/en/about-claude/pricing",
     tradeOffNote: "Fast, tiny footprint (≤100K prompt rate); matches Luna on price.",
     pricingCaveat: "Listed rate applies to prompts ≤100K tokens.",
   },
@@ -282,7 +282,7 @@ export const MODELS: ModelSpec[] = [
       rag: 3,
       agentic: 3,
     },
-    pricingUrl: "https://ai.google.dev/gemini-api/docs/pricing",
+    pricingUrl: "https://cloud.google.com/model-garden/pricing",
     tradeOffNote: "1M context frontier model with 95% cache read discount.",
     pricingCaveat: "Internal thinking tokens bill at the output token rate.",
   },
@@ -309,7 +309,7 @@ export const MODELS: ModelSpec[] = [
       rag: 3,
       agentic: 2,
     },
-    pricingUrl: "https://ai.google.dev/gemini-api/docs/pricing",
+    pricingUrl: "https://cloud.google.com/model-garden/pricing",
     tradeOffNote: "Leads LiveBench 2.0 overall score at 25% less than Carbon.",
   },
   {
@@ -335,7 +335,7 @@ export const MODELS: ModelSpec[] = [
       rag: 2,
       agentic: 2,
     },
-    pricingUrl: "https://ai.google.dev/gemini-api/docs/pricing",
+    pricingUrl: "https://cloud.google.com/model-garden/pricing",
     tradeOffNote: "Strong 1M-context workhorse; pricier than Luna/Haiku for simple tagging.",
   },
 
@@ -363,7 +363,7 @@ export const MODELS: ModelSpec[] = [
       rag: 2,
       agentic: 2,
     },
-    pricingUrl: "https://mistral.ai/pricing",
+    pricingUrl: "https://docs.mistral.ai/inference/pricing",
     tradeOffNote: "EU-friendly commercial tier with 90% cache read savings.",
   },
   {
@@ -389,7 +389,7 @@ export const MODELS: ModelSpec[] = [
       rag: 2,
       agentic: 1,
     },
-    pricingUrl: "https://mistral.ai/pricing",
+    pricingUrl: "https://docs.mistral.ai/inference/pricing",
     tradeOffNote: "Exceptional output pricing ($1.50/1M) for chat, RAG, and summaries.",
   },
   {
@@ -415,7 +415,7 @@ export const MODELS: ModelSpec[] = [
       rag: 1,
       agentic: 1,
     },
-    pricingUrl: "https://mistral.ai/pricing",
+    pricingUrl: "https://docs.mistral.ai/inference/pricing",
     tradeOffNote: "Very cheap Mistral tier with caching and batch API support.",
   },
 
@@ -501,7 +501,7 @@ export const MODELS: ModelSpec[] = [
       rag: 2,
       agentic: 1,
     },
-    pricingUrl: "https://www.together.ai/pricing",
+    pricingUrl: "https://docs.together.ai/docs/serverless/models",
     tradeOffNote: "Open weights on managed infra; no serverless prompt cache or batch tier.",
   },
   {
@@ -527,7 +527,7 @@ export const MODELS: ModelSpec[] = [
       rag: 2,
       agentic: 1,
     },
-    pricingUrl: "https://www.together.ai/pricing",
+    pricingUrl: "https://docs.together.ai/docs/serverless/models",
     tradeOffNote: "Symmetric $1.04/1M open-weight model; strong for compliance-sensitive RAG.",
   },
   {
@@ -553,7 +553,7 @@ export const MODELS: ModelSpec[] = [
       rag: 1,
       agentic: 1,
     },
-    pricingUrl: "https://www.together.ai/pricing",
+    pricingUrl: "https://docs.together.ai/docs/serverless/models",
     tradeOffNote: "Ultra-low output cost ($0.18/1M) for open-weight classification & routing.",
   },
 ];

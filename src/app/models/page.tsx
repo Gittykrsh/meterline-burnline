@@ -14,9 +14,14 @@ export const metadata: Metadata = {
 };
 
 export default function ModelsPage() {
+  const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
+  const vercelProdUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : undefined;
   const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ||
-    "https://burnline.example.com";
+    configuredUrl && !configuredUrl.includes("localhost")
+      ? configuredUrl
+      : vercelProdUrl || configuredUrl || "https://meterline-burnline.vercel.app";
   const embedSnippet = `<script src="${siteUrl}/embed.js" data-model="gpt-6.3-astra" data-requests="40000" data-in="2800" data-out="450"></script>`;
 
   return (

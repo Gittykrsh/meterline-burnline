@@ -152,7 +152,7 @@ export const HISTORICAL_PRICING_2024_2026: HistoricalPricePoint[] = [
     tier: "flagship",
     inputPer1M: 15.0,
     outputPer1M: 75.0,
-    sourceUrl: "https://docs.anthropic.com/en/docs/about-claude/pricing",
+    sourceUrl: "https://platform.claude.com/docs/en/about-claude/pricing",
     note: "Initial Claude 3 flagship pricing.",
   }),
   entry({
@@ -164,7 +164,7 @@ export const HISTORICAL_PRICING_2024_2026: HistoricalPricePoint[] = [
     tier: "mid",
     inputPer1M: 3.0,
     outputPer1M: 15.0,
-    sourceUrl: "https://docs.anthropic.com/en/docs/about-claude/pricing",
+    sourceUrl: "https://platform.claude.com/docs/en/about-claude/pricing",
     note: "Beat Opus quality at 1/5th the price.",
   }),
   entry({
@@ -176,7 +176,7 @@ export const HISTORICAL_PRICING_2024_2026: HistoricalPricePoint[] = [
     tier: "small",
     inputPer1M: 0.25,
     outputPer1M: 1.25,
-    sourceUrl: "https://docs.anthropic.com/en/docs/about-claude/pricing",
+    sourceUrl: "https://platform.claude.com/docs/en/about-claude/pricing",
     note: "200K context low-latency model.",
   }),
   entry({
@@ -188,7 +188,7 @@ export const HISTORICAL_PRICING_2024_2026: HistoricalPricePoint[] = [
     tier: "flagship",
     inputPer1M: 5.0,
     outputPer1M: 25.0,
-    sourceUrl: "https://docs.anthropic.com/en/docs/about-claude/pricing",
+    sourceUrl: "https://platform.claude.com/docs/en/about-claude/pricing",
     note: "67% drop vs. Claude 3 Opus.",
   }),
   entry({
@@ -200,7 +200,7 @@ export const HISTORICAL_PRICING_2024_2026: HistoricalPricePoint[] = [
     tier: "mid",
     inputPer1M: 3.0,
     outputPer1M: 15.0,
-    sourceUrl: "https://docs.anthropic.com/en/docs/about-claude/pricing",
+    sourceUrl: "https://platform.claude.com/docs/en/about-claude/pricing",
     note: "Held $3/$15 mid-tier benchmark through 2025.",
   }),
   entry({
@@ -212,7 +212,7 @@ export const HISTORICAL_PRICING_2024_2026: HistoricalPricePoint[] = [
     tier: "small",
     inputPer1M: 1.0,
     outputPer1M: 5.0,
-    sourceUrl: "https://docs.anthropic.com/en/docs/about-claude/pricing",
+    sourceUrl: "https://platform.claude.com/docs/en/about-claude/pricing",
     note: "Major capability jump over Haiku 3.",
   }),
   entry({
@@ -224,7 +224,7 @@ export const HISTORICAL_PRICING_2024_2026: HistoricalPricePoint[] = [
     tier: "flagship",
     inputPer1M: 4.0,
     outputPer1M: 20.0,
-    sourceUrl: "https://docs.anthropic.com/en/docs/about-claude/pricing",
+    sourceUrl: "https://platform.claude.com/docs/en/about-claude/pricing",
     note: "73% cheaper than 2024 Claude 3 Opus (Fable 5.2 sits above at $8/$40).",
   }),
   entry({
@@ -236,7 +236,7 @@ export const HISTORICAL_PRICING_2024_2026: HistoricalPricePoint[] = [
     tier: "mid",
     inputPer1M: 2.0,
     outputPer1M: 10.0,
-    sourceUrl: "https://docs.anthropic.com/en/docs/about-claude/pricing",
+    sourceUrl: "https://platform.claude.com/docs/en/about-claude/pricing",
     note: "First drop below the $3/$15 Sonnet baseline.",
   }),
   entry({
@@ -248,7 +248,7 @@ export const HISTORICAL_PRICING_2024_2026: HistoricalPricePoint[] = [
     tier: "small",
     inputPer1M: 0.1,
     outputPer1M: 0.5,
-    sourceUrl: "https://docs.anthropic.com/en/docs/about-claude/pricing",
+    sourceUrl: "https://platform.claude.com/docs/en/about-claude/pricing",
     note: "90% drop vs. Haiku 4.5 for prompts ≤100K.",
   }),
 
@@ -262,7 +262,7 @@ export const HISTORICAL_PRICING_2024_2026: HistoricalPricePoint[] = [
     tier: "flagship",
     inputPer1M: 3.5,
     outputPer1M: 10.5,
-    sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing",
+    sourceUrl: "https://cloud.google.com/model-garden/pricing",
     note: "Standard ≤128K context launch rate.",
   }),
   entry({
@@ -274,7 +274,7 @@ export const HISTORICAL_PRICING_2024_2026: HistoricalPricePoint[] = [
     tier: "mid",
     inputPer1M: 1.25,
     outputPer1M: 5.0,
-    sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing",
+    sourceUrl: "https://cloud.google.com/model-garden/pricing",
     note: "Over 50% price cut in Oct 2024.",
   }),
   entry({
@@ -286,7 +286,7 @@ export const HISTORICAL_PRICING_2024_2026: HistoricalPricePoint[] = [
     tier: "small",
     inputPer1M: 0.075,
     outputPer1M: 0.3,
-    sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing",
+    sourceUrl: "https://cloud.google.com/model-garden/pricing",
     note: "Slashed 78% from May 2024 launch ($0.35/$1.05).",
   }),
   entry({
@@ -298,7 +298,7 @@ export const HISTORICAL_PRICING_2024_2026: HistoricalPricePoint[] = [
     tier: "flagship",
     inputPer1M: 1.25,
     outputPer1M: 10.0,
-    sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing",
+    sourceUrl: "https://cloud.google.com/model-garden/pricing",
     note: "Added built-in thinking tokens billed at output rate.",
   }),
   entry({
@@ -310,7 +310,7 @@ export const HISTORICAL_PRICING_2024_2026: HistoricalPricePoint[] = [
     tier: "mid",
     inputPer1M: 0.3,
     outputPer1M: 2.5,
-    sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing",
+    sourceUrl: "https://cloud.google.com/model-garden/pricing",
     note: "General-purpose reasoning workhorse.",
   }),
   entry({
@@ -322,7 +322,7 @@ export const HISTORICAL_PRICING_2024_2026: HistoricalPricePoint[] = [
     tier: "small",
     inputPer1M: 0.1,
     outputPer1M: 0.4,
-    sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing",
+    sourceUrl: "https://cloud.google.com/model-garden/pricing",
     note: "Low-cost multimodal tier.",
   }),
   entry({
@@ -334,7 +334,7 @@ export const HISTORICAL_PRICING_2024_2026: HistoricalPricePoint[] = [
     tier: "flagship",
     inputPer1M: 4.0,
     outputPer1M: 20.0,
-    sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing",
+    sourceUrl: "https://cloud.google.com/model-garden/pricing",
     note: "1M context frontier reasoning tier; 95% cache read discount.",
   }),
   entry({
@@ -346,7 +346,7 @@ export const HISTORICAL_PRICING_2024_2026: HistoricalPricePoint[] = [
     tier: "mid",
     inputPer1M: 3.0,
     outputPer1M: 15.0,
-    sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing",
+    sourceUrl: "https://cloud.google.com/model-garden/pricing",
     note: "Mid-tier 1M context model with LiveBench 2.0 leadership.",
   }),
   entry({
@@ -358,7 +358,7 @@ export const HISTORICAL_PRICING_2024_2026: HistoricalPricePoint[] = [
     tier: "small",
     inputPer1M: 1.5,
     outputPer1M: 7.5,
-    sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing",
+    sourceUrl: "https://cloud.google.com/model-garden/pricing",
     note: "Smallest Gemini 4 tier (legacy 2.5 Flash remains cheaper for simple tasks).",
   }),
 
@@ -372,7 +372,7 @@ export const HISTORICAL_PRICING_2024_2026: HistoricalPricePoint[] = [
     tier: "flagship",
     inputPer1M: 3.0,
     outputPer1M: 9.0,
-    sourceUrl: "https://mistral.ai/pricing",
+    sourceUrl: "https://docs.mistral.ai/inference/pricing",
     note: "Cut to $2/$6 in September 2024.",
   }),
   entry({
@@ -384,7 +384,7 @@ export const HISTORICAL_PRICING_2024_2026: HistoricalPricePoint[] = [
     tier: "mid",
     inputPer1M: 2.0,
     outputPer1M: 6.0,
-    sourceUrl: "https://mistral.ai/pricing",
+    sourceUrl: "https://docs.mistral.ai/inference/pricing",
     note: "33% flagship price reduction.",
   }),
   entry({
@@ -396,7 +396,7 @@ export const HISTORICAL_PRICING_2024_2026: HistoricalPricePoint[] = [
     tier: "small",
     inputPer1M: 0.2,
     outputPer1M: 0.6,
-    sourceUrl: "https://mistral.ai/pricing",
+    sourceUrl: "https://docs.mistral.ai/inference/pricing",
     note: "80% cut from early-2024 $1/$3 rate.",
   }),
   entry({
@@ -408,7 +408,7 @@ export const HISTORICAL_PRICING_2024_2026: HistoricalPricePoint[] = [
     tier: "flagship",
     inputPer1M: 2.0,
     outputPer1M: 6.0,
-    sourceUrl: "https://mistral.ai/pricing",
+    sourceUrl: "https://docs.mistral.ai/inference/pricing",
     note: "Maintained rate through mid-2025.",
   }),
   entry({
@@ -420,7 +420,7 @@ export const HISTORICAL_PRICING_2024_2026: HistoricalPricePoint[] = [
     tier: "mid",
     inputPer1M: 0.5,
     outputPer1M: 1.5,
-    sourceUrl: "https://mistral.ai/pricing",
+    sourceUrl: "https://docs.mistral.ai/inference/pricing",
     note: "Reasoning-tuned mid tier.",
   }),
   entry({
@@ -432,7 +432,7 @@ export const HISTORICAL_PRICING_2024_2026: HistoricalPricePoint[] = [
     tier: "small",
     inputPer1M: 0.2,
     outputPer1M: 0.6,
-    sourceUrl: "https://mistral.ai/pricing",
+    sourceUrl: "https://docs.mistral.ai/inference/pricing",
     note: "Held $0.20/$0.60 budget anchor.",
   }),
   entry({
@@ -444,7 +444,7 @@ export const HISTORICAL_PRICING_2024_2026: HistoricalPricePoint[] = [
     tier: "flagship",
     inputPer1M: 1.5,
     outputPer1M: 7.5,
-    sourceUrl: "https://mistral.ai/pricing",
+    sourceUrl: "https://docs.mistral.ai/inference/pricing",
     note: "50% lower input vs. 2024 Large 2 launch.",
   }),
   entry({
@@ -456,7 +456,7 @@ export const HISTORICAL_PRICING_2024_2026: HistoricalPricePoint[] = [
     tier: "mid",
     inputPer1M: 0.5,
     outputPer1M: 1.5,
-    sourceUrl: "https://mistral.ai/pricing",
+    sourceUrl: "https://docs.mistral.ai/inference/pricing",
     note: "75% cheaper than 2024 Large 2 Sep cut.",
   }),
   entry({
@@ -468,7 +468,7 @@ export const HISTORICAL_PRICING_2024_2026: HistoricalPricePoint[] = [
     tier: "small",
     inputPer1M: 0.15,
     outputPer1M: 0.6,
-    sourceUrl: "https://mistral.ai/pricing",
+    sourceUrl: "https://docs.mistral.ai/inference/pricing",
     note: "25% lower input than 2024 Small.",
   }),
 
@@ -556,7 +556,7 @@ export const HISTORICAL_PRICING_2024_2026: HistoricalPricePoint[] = [
     tier: "flagship",
     inputPer1M: 3.5,
     outputPer1M: 3.5,
-    sourceUrl: "https://www.together.ai/pricing",
+    sourceUrl: "https://docs.together.ai/docs/serverless/models",
     note: "Symmetric serverless pricing at launch.",
   }),
   entry({
@@ -568,7 +568,7 @@ export const HISTORICAL_PRICING_2024_2026: HistoricalPricePoint[] = [
     tier: "mid",
     inputPer1M: 0.88,
     outputPer1M: 0.88,
-    sourceUrl: "https://www.together.ai/pricing",
+    sourceUrl: "https://docs.together.ai/docs/serverless/models",
     note: "Brought 405B-class quality down to 70B cost.",
   }),
   entry({
@@ -580,7 +580,7 @@ export const HISTORICAL_PRICING_2024_2026: HistoricalPricePoint[] = [
     tier: "small",
     inputPer1M: 0.2,
     outputPer1M: 0.2,
-    sourceUrl: "https://www.together.ai/pricing",
+    sourceUrl: "https://docs.together.ai/docs/serverless/models",
     note: "Early-2024 baseline for open-weight small models.",
   }),
   entry({
@@ -592,7 +592,7 @@ export const HISTORICAL_PRICING_2024_2026: HistoricalPricePoint[] = [
     tier: "flagship",
     inputPer1M: 3.5,
     outputPer1M: 3.5,
-    sourceUrl: "https://www.together.ai/pricing",
+    sourceUrl: "https://docs.together.ai/docs/serverless/models",
     note: "Steady managed multi-node serverless price.",
   }),
   entry({
@@ -604,7 +604,7 @@ export const HISTORICAL_PRICING_2024_2026: HistoricalPricePoint[] = [
     tier: "mid",
     inputPer1M: 0.88,
     outputPer1M: 0.88,
-    sourceUrl: "https://www.together.ai/pricing",
+    sourceUrl: "https://docs.together.ai/docs/serverless/models",
     note: "Primary open-weight RAG/chat workhorse.",
   }),
   entry({
@@ -616,7 +616,7 @@ export const HISTORICAL_PRICING_2024_2026: HistoricalPricePoint[] = [
     tier: "small",
     inputPer1M: 0.18,
     outputPer1M: 0.18,
-    sourceUrl: "https://www.together.ai/pricing",
+    sourceUrl: "https://docs.together.ai/docs/serverless/models",
     note: "10% lower than 2024 Llama 3 8B.",
   }),
   entry({
@@ -628,7 +628,7 @@ export const HISTORICAL_PRICING_2024_2026: HistoricalPricePoint[] = [
     tier: "flagship",
     inputPer1M: 3.5,
     outputPer1M: 3.5,
-    sourceUrl: "https://www.together.ai/pricing",
+    sourceUrl: "https://docs.together.ai/docs/serverless/models",
     note: "Consistent serverless pricing through 2026.",
   }),
   entry({
@@ -640,7 +640,7 @@ export const HISTORICAL_PRICING_2024_2026: HistoricalPricePoint[] = [
     tier: "mid",
     inputPer1M: 1.04,
     outputPer1M: 1.04,
-    sourceUrl: "https://www.together.ai/pricing",
+    sourceUrl: "https://docs.together.ai/docs/serverless/models",
     note: "Current Together AI serverless reference rate.",
   }),
   entry({
@@ -652,7 +652,7 @@ export const HISTORICAL_PRICING_2024_2026: HistoricalPricePoint[] = [
     tier: "small",
     inputPer1M: 0.18,
     outputPer1M: 0.18,
-    sourceUrl: "https://www.together.ai/pricing",
+    sourceUrl: "https://docs.together.ai/docs/serverless/models",
     note: "No prompt cache or batch discount on standard serverless.",
   }),
 ];
